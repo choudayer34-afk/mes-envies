@@ -1,238 +1,152 @@
-{
- "idees": [
-  {
-   "titre": "Route Lattes → Gérone",
-   "categorie": "Idée",
-   "lieu": "Girona, Espagne",
-   "jour": "2027-04-05",
-   "moment": "matin",
-   "description": "Départ 9 h-10 h, environ 2 h 30 jusqu'à Gérone, puis 45-50 min jusqu'à Pineda de Mar.\nGoogle Maps ne fixe pas l'heure dans un lien : régler « Arriver à » 16 h à la main.",
-   "liens": [
-    {
-     "nom": "Itinéraire avec arrêt à Gérone (Google Maps)",
-     "url": "https://www.google.com/maps/dir/?api=1&origin=24+Plan+des+Arbousiers%2C+Maurin%2C+34970+Lattes&destination=Avinguda+Hispanitat%2C+08397+Pineda+de+Mar%2C+Espagne&waypoints=Girona%2C+Espagne&travelmode=driving"
-    },
-    {
-     "nom": "Lattes → Pineda de Mar (Mappy, arrivée 16 h 30)",
-     "url": "https://fr.mappy.com/itineraire#/voiture/24%20Plan%20des%20Arbousiers%2C%20Maurin%2C%2034970%20Lattes/Avinguda%20Hispanitat%2C%2008397%20Pineda%20de%20Mar%20(Espagne)/car?arrivalDateTime=2027-04-05T16%3A30"
-    }
-   ],
-   "photo": "",
-   "pdf": ""
-  },
-  {
-   "titre": "Gérone : déjeuner et balade",
-   "categorie": "Culture & patrimoine",
-   "lieu": "Girona, Espagne",
-   "jour": "2027-04-05",
-   "moment": "midi",
-   "description": "12 h 30-15 h 30.\n- Maisons colorées de l'Onyar et pont de fer d'Eiffel.\n- Rambla de la Libertat : rue piétonne à arcades, cafés et terrasses.\n- Remparts (Passeig de la Muralla) et quartier juif.\n- Escalier de 96 marches de la cathédrale : ne pas tout enchaîner avec Éléonore.\n- Stationnement : quartier Eixample, à l'ouest de l'Onyar.",
-   "liens": [
-    {
-     "nom": "Gérone (Google Maps)",
-     "url": "https://www.google.com/maps/search/?api=1&query=Girona+Espagne"
-    }
-   ],
-   "photo": "",
-   "pdf": ""
-  },
-  {
-   "titre": "Pineda de Mar : plage et dîner",
-   "categorie": "Plage & baignade",
-   "lieu": "Pineda de Mar, Espagne",
-   "jour": "2027-04-05",
-   "moment": "soir",
-   "description": "Arrivée vers 16 h-16 h 30. La plus longue plage du Maresme, promenade bordée de palmiers ; Parc del Castell pour la vue.\nDîner à réserver pour 19 h 30-20 h : tapas chez Ca l'Aureli ou fruits de mer chez Marisqueria Pepet (horaires et avis à vérifier).\nPiscines et clubs enfants des hôtels probablement fermés début avril.",
-   "liens": [
-    {
-     "nom": "Pineda de Mar (Femturisme)",
-     "url": "https://femturisme.cat/fr/villages/pineda-de-mar"
-    },
-    {
-     "nom": "Ca l'Aureli (Google Maps)",
-     "url": "https://www.google.com/maps/search/?api=1&query=Ca+l%27Aureli+Pineda+de+Mar"
-    },
-    {
-     "nom": "Marisqueria Pepet (Google Maps)",
-     "url": "https://www.google.com/maps/search/?api=1&query=Marisqueria+Pepet+Pineda+de+Mar"
-    }
-   ],
-   "photo": "",
-   "pdf": ""
-  },
-  {
-   "titre": "Route Pineda de Mar → PortAventura",
-   "categorie": "Idée",
-   "lieu": "PortAventura Hotel Gold River, Salou, Espagne",
-   "jour": "2027-04-06",
-   "moment": "matin",
-   "description": "Départ vers 7 h 45-8 h, environ 1 h 50-2 h, arrivée à l'ouverture vers 10 h (régler « Arriver à » 9 h 45 dans Google Maps).",
-   "liens": [
-    {
-     "nom": "Pineda → Gold River (Mappy, arrivée 9 h 45)",
-     "url": "https://fr.mappy.com/itineraire#/voiture/Avinguda%20Hispanitat%2C%2008397%20Pineda%20de%20Mar%20(Espagne)/PortAventura%20Hotel%20Gold%20River%20-%20Avenida%20Alcalde%20Pere%20Molas%20Km.2%2C%2043840%20Salou/car?arrivalDateTime=2027-04-06T09%3A45"
-    },
-    {
-     "nom": "Gold River avec Waze",
-     "url": "https://waze.com/ul?q=PortAventura%20Hotel%20Gold%20River%2C%20Salou&navigate=yes"
-    },
-    {
-     "nom": "Pineda → Gold River (Google Maps)",
-     "url": "https://www.google.com/maps/dir/?api=1&origin=Avinguda+Hispanitat%2C+08397+Pineda+de+Mar%2C+Espagne&destination=PortAventura+Hotel+Gold+River%2C+Avinguda+Alcalde+Pere+Molas+Km+2%2C+43840+Salou&travelmode=driving"
-    }
-   ],
-   "photo": "",
-   "pdf": ""
-  },
-  {
-   "titre": "PortAventura : 1re journée au parc",
-   "categorie": "Parcs d'attractions",
-   "lieu": "PortAventura Park, Salou, Espagne",
-   "jour": "2027-04-06",
-   "moment": "apres-midi",
-   "description": "Horaires prévus 10 h-18 h (horaires officiels 2027 à reconfirmer).\nBillets datés à acheter à l'avance : gratuit pour Éléonore (moins de 4 ans), tarif enfant pour Alexandre (4-10 ans). Ferrari Land : 1 accès inclus avec l'hôtel.\nAlexandre (1,20 m) : pas les grands huit à 1,40 m (Furius Baco, Dragon Khan, Shambhala, Hurakan Condor). Possibles : Stampida (1,20 m minimum), Tutuki Splash (1,20 m accompagné) — le mesurer avant.\nÉléonore : Buffalo Rodeo (sans taille minimum), Wild Buffalos (dès 1 m avec un adulte) — la mesurer aussi.\nSésamoAventura : zone la plus adaptée aux petits, accès en train depuis Far West ou Mediterrània.",
-   "liens": [
-    {
-     "nom": "Site officiel PortAventura World",
-     "url": "https://www.portaventuraworld.com/fr"
-    }
-   ],
-   "photo": "",
-   "pdf": ""
-  },
-  {
-   "titre": "PortAventura : journée complète",
-   "categorie": "Parcs d'attractions",
-   "lieu": "PortAventura Park, Salou, Espagne",
-   "jour": "2027-04-07",
-   "description": "Journée au parc, 10 h-18 h. Penser à SésamoAventura pour Éléonore et à Ferrari Land (1 accès inclus).",
-   "liens": [
-    {
-     "nom": "Site officiel PortAventura World",
-     "url": "https://www.portaventuraworld.com/fr"
-    }
-   ],
-   "photo": "",
-   "pdf": ""
-  },
-  {
-   "titre": "PortAventura : dernière journée, puis route vers Barcelone",
-   "categorie": "Parcs d'attractions",
-   "lieu": "PortAventura Park, Salou, Espagne",
-   "jour": "2027-04-08",
-   "description": "Parc jusqu'à 18 h, puis 1 h 15-1 h 30 de route : arrivée vers 19 h 30-19 h 45 au parking de Gràcia (Carrer de Velázquez, 2).\nZone à faibles émissions de Barcelone : Crit'Air 1, a priori sans souci ; vérifier si une inscription du véhicule est demandée.",
-   "liens": [
-    {
-     "nom": "Gold River → parking de Gràcia (Mappy, départ 18 h)",
-     "url": "https://fr.mappy.com/itineraire#/voiture/PortAventura%20Hotel%20Gold%20River%20-%20Avenida%20Alcalde%20Pere%20Molas%20Km.2%2C%2043840%20Salou/Carrer%20de%20Vel%C3%A1zquez%2C%202%2C%2008023%20Barcelona%20(Espagne)/car?departureDateTime=2027-04-08T18%3A00"
-    },
-    {
-     "nom": "Parking de Gràcia avec Waze",
-     "url": "https://waze.com/ul?q=Carrer%20de%20Vel%C3%A1zquez%2C%202%2C%2008023%20Barcelona&navigate=yes"
-    },
-    {
-     "nom": "Gold River → parking de Gràcia (Google Maps)",
-     "url": "https://www.google.com/maps/dir/?api=1&origin=PortAventura+Hotel+Gold+River%2C+Avinguda+Alcalde+Pere+Molas+Km+2%2C+43840+Salou&destination=Carrer+de+Vel%C3%A1zquez%2C+2%2C+08023+Barcelona%2C+Espagne&travelmode=driving"
-    }
-   ],
-   "photo": "",
-   "pdf": ""
-  },
-  {
-   "titre": "Barcelone : dîner dans Gràcia",
-   "categorie": "Vie urbaine",
-   "lieu": "Plaça de Lesseps, Barcelona, Espagne",
-   "jour": "2027-04-08",
-   "moment": "soir",
-   "description": "Après la journée au parc, un dîner simple dans Gràcia suffit. Le parc Güell est à environ 10 min à pied de la place Lesseps, mais sa zone payante demande un billet horaire.",
-   "liens": [
-    {
-     "nom": "Place Lesseps (Google Maps)",
-     "url": "https://www.google.com/maps/search/?api=1&query=Plaça+de+Lesseps+Barcelona"
-    }
-   ],
-   "photo": "",
-   "pdf": ""
-  },
-  {
-   "titre": "Figueres : musée Dalí ou déjeuner",
-   "categorie": "Musées",
-   "lieu": "Teatre-Museu Dalí, Figueres, Espagne",
-   "jour": "2027-04-09",
-   "moment": "midi",
-   "description": "Départ de Barcelone vers 9 h 30, environ 1 h 45.\nMusée Dalí : gratuit pour les moins de 8 ans, adultes à partir de 18,50 €, réservation recommandée, 1 h à 1 h 30 de visite (ouvert le vendredi).\nSinon, simple déjeuner dans le centre si les enfants sont fatigués.",
-   "liens": [
-    {
-     "nom": "Musée Dalí (Cityzeum)",
-     "url": "https://www.cityzeum.com/teatre-museu-dali"
-    },
-    {
-     "nom": "Barcelone → Lattes avec arrêt à Figueres (Google Maps)",
-     "url": "https://www.google.com/maps/dir/?api=1&origin=Carrer+de+Vel%C3%A1zquez%2C+2%2C+08023+Barcelona%2C+Espagne&destination=24+Plan+des+Arbousiers%2C+Maurin%2C+34970+Lattes&waypoints=Figueres%2C+Espagne&travelmode=driving"
-    }
-   ],
-   "photo": "",
-   "pdf": ""
-  },
-  {
-   "titre": "Route Figueres → Lattes",
-   "categorie": "Idée",
-   "lieu": "Lattes, France",
-   "jour": "2027-04-09",
-   "moment": "apres-midi",
-   "description": "Départ vers 14 h, environ 2 h 45, arrivée vers 17 h.",
-   "liens": [
-    {
-     "nom": "Retour à la maison avec Waze",
-     "url": "https://waze.com/ul?q=24%20Plan%20des%20Arbousiers%2C%2034970%20Lattes&navigate=yes"
-    },
-    {
-     "nom": "Barcelone → Lattes (Mappy, arrivée 17 h)",
-     "url": "https://fr.mappy.com/itineraire#/voiture/Carrer%20de%20Vel%C3%A1zquez%2C%202%2C%2008023%20Barcelona%20(Espagne)/24%20Plan%20des%20Arbousiers%2C%20Maurin%2C%2034970%20Lattes/car?arrivalDateTime=2027-04-09T17%3A00"
-    }
-   ],
-   "photo": "",
-   "pdf": ""
-  }
- ],
- "reservations": [
-  {
-   "type": "logement",
-   "nom": "Airbnb Pineda de Mar",
-   "debut": "2027-04-05",
-   "heure": "16:30",
-   "fin": "2027-04-06",
-   "adresse": "Avinguda Hispanitat, 08397 Pineda de Mar, Espagne",
-   "lien": "https://www.airbnb.fr/trips/v1/1831110031600685613",
-   "notes": "130 €, parking gratuit. Boîte à clés sécurisée : arrivée à l'heure de ton choix.\nEnregistrement en ligne (Booking, à vérifier : s'il correspond à un autre séjour, ne rien remplir) : https://secure.booking.com/confirmation.fr.html?label=msn-cmvrz2iIJvoSCIe32hC*fA-79989658705793%3Atikwd-79989834233190%3Aloc-66%3Aneo%3Amte%3Alp187074%3Adec%3Acid518940845%3Aagid1279832834469410%3Aclkidf830880e14b01d594b23e3008b31bfa0&sid=cf3a3a4e46aad25f511f9dab1e6a55dc&utm_source=bing&utm_medium=cpc&utm_term=cmvrz2iIJvoSCIe32hC*fA&utm_content=Booking+-+Desktop&utm_campaign=French_France+FR+FR&aid=2369661&auth_key=IZ8qCfYLXlc2utep&source=mytrips\nWaze : https://waze.com/ul?q=Avinguda%20Hispanitat%2C%2008397%20Pineda%20de%20Mar&navigate=yes"
-  },
-  {
-   "type": "logement",
-   "nom": "PortAventura Hotel Gold River",
-   "debut": "2027-04-06",
-   "fin": "2027-04-08",
-   "adresse": "Avinguda Alcalde Pere Molas Km 2, 43840 Salou, Espagne",
-   "lien": "https://www.portaventuraworld.com/fr",
-   "notes": "Hôtel 4★, 2 nuits. Accès illimité au parc et 1 accès à Ferrari Land inclus. Accès direct au parc par la zone Far West (2-5 min à pied). Piscine enfants, animations, arcade, parking et Wi-Fi gratuits ; piscines extérieures de mai à septembre.\nPrix, référence de réservation et enregistrement en ligne : à compléter (bouton Modifier)."
-  },
-  {
-   "type": "logement",
-   "nom": "Airbnb Barcelone (Gràcia)",
-   "debut": "2027-04-08",
-   "heure": "19:45",
-   "fin": "2027-04-09",
-   "adresse": "Plaça de Lesseps, Barcelona, Espagne",
-   "lien": "https://www.airbnb.fr/trips/v1/1828364697780399689",
-   "notes": "Appartement près de la place Lesseps, 2 chambres, ascenseur. 205 €, annulation gratuite jusqu'au 7 avril.\nEnregistrement obligatoire (Chekin) avant l'arrivée, pièces d'identité de tous, enfants compris : https://guest.chekin.com/qHx1rMCUQFa5ux5tRBtJSw-housing"
-  },
-  {
-   "type": "parking",
-   "nom": "Parking de Gràcia",
-   "debut": "2027-04-08",
-   "heure": "19:30",
-   "fin": "2027-04-09",
-   "adresse": "Carrer de Velázquez, 2, Gràcia, 08023 Barcelona, Espagne",
-   "notes": "Tarif à confirmer.\nWaze : https://waze.com/ul?q=Carrer%20de%20Vel%C3%A1zquez%2C%202%2C%2008023%20Barcelona&navigate=yes"
-  }
- ]
-}
+# PROJECT STATE
+
+Mis à jour le 2026-10-15 (fiche projet Maison complète).
+
+## Version
+
+- Version du cache du service worker : `envie-cache-v289` (à incrémenter à chaque livraison).
+
+## Architecture
+
+- Application web installable (PWA), JavaScript sans framework, hébergée sur Cloudflare Pages.
+- Racine : `index.html`, `app.js`, `sw.js`, `styles.css`, `ni.css`, `manifest.json`, pages de partage (`partage.html`, `photo-partage.html`, `share-target.html`).
+- Tous les modules sont dans `js/` ; `app.js` les importe depuis `./js/`.
+- `functions/` : fonctions Cloudflare Pages. `services/` : géocodage. `vendor/` : bibliothèque Firebase.
+- `worker/` : service d'envoi des notifications (Worker Cloudflare, projet séparé `mes-envies-notifications` relié au même dépôt, répertoire racine `worker`). Adresse : `https://mes-envies.choudayer34.workers.dev`. Voir `worker/LISEZMOI.md`.
+- Authentification : Firebase Authentication (e-mail et mot de passe).
+- Données : Firestore par foyer (`foyers/{foyerId}/...`), avec cache hors ligne.
+- Photos : Cloudinary.
+- Nouvelle interface : active par défaut ; un réglage de secours dans Plus permet de revenir à l'ancien affichage.
+- Changelog : publié automatiquement dans Firestore par `.github/workflows/changelog.yml` à chaque envoi sur `main` ayant une description détaillée.
+
+## Règles Firestore (publiées le 2026-10-13)
+
+- Accès limité aux membres du foyer.
+- Envies « privées » réservées à leur propriétaire.
+- Partages publics (`partagePublic`, `collecteActivee`) en lecture.
+- `changelog` : création ouverte, limitée aux champs `titre`, `items`, `date`, `version`.
+- Abonnements d'appareil : `users/{uid}/appareils/{id}`, propriétaire seul.
+
+## Rappels existants
+
+- `rappels.js` : rappels de voyage calculés à l'ouverture (papiers, départ proche, billets hors ligne).
+- `rappels-calendrier.js` : fichier `.ics` dont les alarmes sont déclenchées par le calendrier du téléphone.
+
+## Notifications sur téléphone (terminé le 2026-10-13)
+
+Décisions :
+
+- Voie retenue : Firestore + Worker Cloudflare (déclencheur natif toutes les 15 minutes) + Web Push (VAPID). Pas de ntfy.
+- Appareils : iPhone (application installée sur l'écran d'accueil obligatoire, iOS 16.4 minimum).
+- Destinataires : tous les membres du foyer, réglages par appareil, heure de Paris pour tout.
+- Une envie privée (`visibilite: "prive"`, `proprietaireId`) ne notifie que son propriétaire.
+- Écarté : rappel par lieu proche en arrière-plan (impossible pour une page web).
+
+Fonctionnement :
+
+- Application : `js/notifications.js` (abonnement, réglages, tests, mode d'emploi, version, ouverture au toucher), gestionnaires `push` et `notificationclick` dans `sw.js`, menu « Me prévenir avant » dans `js/fiche-hub.js`.
+- Appareil : document `users/{uid}/appareils/{idAppareil}` avec `uid`, `foyerId`, `endpoint`, `cles {p256dh, auth}`, `reglages`, `majLe`, `creeLe`, et `envoyes` (écrit par le Worker, empêche les doublons).
+- Envie : champ optionnel `rappelAvantJours` (entier, absent si aucun rappel supplémentaire).
+- Charge d'une notification : `titre`, `corps`, `tag`, `voyageId` (id de l'envie), `billetId`, `vue`, `mode`. Ouverture : `?ouvrir=&billet=` ou `?vue=trier&mode=voyage|maison`.
+- Worker : dates (semaine, veille, jour J, délai propre), billets (délai par type avant le départ), relances (lundi ou 1er du mois, Voyages et Maison séparés). Secrets Cloudflare : `FIREBASE_SERVICE_ACCOUNT`, `VAPID_PRIVATE`. Variables publiques dans `worker/wrangler.jsonc`.
+- Point d'entrée `POST /test` : jeton Firebase de l'utilisateur, envoi d'un test à son appareil (boutons de l'écran Notifications).
+- Quota : une passe ne lit que les envies utiles (datées des 60 derniers jours, ou tout le foyer le matin d'une relance) ; 30 envois maximum par passe.
+
+## Le voyage au bon moment (lot 1, 2026-10-15)
+
+- Worker : `worker/voyage.js` (fonctions pures), appelé par `planifier` de `worker/rappels.js`. Outils partagés dans `worker/commun.js`.
+- Notifications : papiers (30 et 7 jours avant), enregistrement des vols (24 h avant, aller et retour, ouvre le billet), valise (J-2 s'il reste des éléments non cochés), « Le jour du départ » (2 h avant le rappel du premier billet de transport du jour du départ, sinon le matin du départ à l'heure des dates), programme du jour (chaque matin du voyage, 08:00 réglable), dépenses du soir (20:00 réglable), retour (2 jours après la fin).
+- Liste du départ (automatique, rien à saisir) : éléments non cochés des catégories de liste dont le nom contient « départ » ou « jour J » ; à défaut, tous les éléments non cochés des listes du voyage (5 cités, les autres comptés) ; si tout est coché, rappel fixe « Clés, chargeurs, papiers, billets ».
+- Réglages de l'appareil : bloc `voyage` { actif, papiers, enregistrement, depart, valise, programme, heureProgramme, depenses, heureDepenses, retour }, identique dans `js/notifications.js` et `worker/reglages.js`.
+- Lectures en plus : `personnes` et `checklistCategories` du foyer, seulement si un voyage commence dans les 31 jours ou est en cours.
+- Ouverture : charge `voyageId` + `vue` (listes, programme, depense, souvenirs, voyageurs) ; `sw.js` transmet `vue` ; `ouvrirEcranVoyage` dans `js/notifications.js`.
+- Clés d'envoi : `vp:`, `ve:`, `vd:`, `vv:`, `vg:`, `vm:`, `vr:`.
+- Tests : `cd worker && node --test tests/voyage.test.mjs` (données factices).
+- Écartés : date limite d'annulation (pas de nouveau champ), capture par Siri.
+
+## Ne rien perdre (lot 2, 2026-10-15)
+
+- `js/tri-outils.js` (fonctions pures) : dates « Plus tard », idée en pause, idée dormante (plus de 30 jours), doublons de titre.
+- Trier les idées (`js/trier.js`) : affichage « Une à la fois » (par défaut, glisser à droite = Retenir, à gauche = Plus tard) ou « Toutes » (mémorisé sur l'appareil) ; Plus tard = Demain, Ce week-end (samedi suivant), Dans 1 semaine, Dans 1 mois ; section repliable « En pause » avec « Maintenant » ; « Toujours envie ? » sur les idées de plus de 30 jours : garder (`revueLe`) ou corbeille.
+- Champs d'envie facultatifs : `revoirLe` (AAAA-MM-JJ, l'idée sort d'À trier jusqu'à cette date), `revueLe` (horodatage de la dernière réponse « oui, toujours envie »). Fonctions `updateEnvieRevoirLe`, `marquerEnvieRevue` dans `js/storage.js`.
+- « Annuler » 5 s à la place des confirmations : `showToast(message, { action, surAction })` dans `js/toast.js` ; utilisé dans Trier (retenir, plus tard, corbeille) et Listes (suppression d'un article, remis à sa place).
+- Capturer : doublon repéré (idée active ou corbeille) ; « Ouvrir l'existante » / « La restaurer » ou « Noter quand même ».
+- Worker : les relances ignorent les idées en pause et comptent l'ancienneté depuis `revueLe` si plus récent (aucune lecture en plus).
+- Tests : `node --test tests/tri-outils.test.mjs` (racine) et `cd worker && node --test tests/voyage.test.mjs`.
+- Choix : une idée abandonnée va dans la corbeille (pas d'espace « Idées écartées »).
+
+## Se recentrer (lot 3, 2026-10-15)
+
+- `js/prochaine-etape.js` : choix de la prochaine étape Maison (fonction pure : en retard la plus ancienne, puis du jour, puis la suivante du projet le plus avancé, puis à venir) ; « Pas maintenant » mémorisé pour la session ; dernière fiche ouverte (`envie_derniere_fiche`, 7 jours) ; `basculerVersMode`.
+- Aujourd'hui Maison (`js/maison.js`) : bouton ✈️ Voyages et loupe dans l'en-tête ; ligne « Reprendre » (dernier projet ouvert) ; carte « Prochaine étape » (Fait, Pas maintenant, Découper : une étape par ligne, remplace la tâche dans le même projet, Annuler 5 s) ; « Reporter » sur chaque tâche en retard (Demain, Ce week-end, Dans 1 semaine) et « Tout à demain ».
+- Aujourd'hui Voyages (`js/aujourdhui.js`) : bouton 🛠️ Maison ; ligne « Reprendre » si le dernier voyage ouvert n'est pas celui affiché.
+- Dernière fiche notée par `ouvrirHub` (`js/fiche-hub.js`) et `openMaisonFiche` (`js/maison-fiche.js`).
+- Recherche (`js/recherche.js`) : aussi les projets et tâches Maison.
+- Menu Plus : visibles = mode, Notifications, Urgence, Corbeille, Jeux, Administration ; le reste dans « Autres » repliable (rangement refait à chaque ouverture, rien supprimé) : `rangerMenuPlus` dans `js/nouvelle-interface.js`.
+- Tests : `node --test tests/prochaine-etape.test.mjs`.
+
+## Maison au bon moment (lot 4, 2026-10-15)
+
+- Rendez-vous d'artisan (devis `rdv_planifie` avec `dateRdv`, non retenu) : notification la veille et le jour même à l'heure des dates (réglages « La veille », « Le jour même »). Toucher ouvre la fiche du projet Maison (`vue: "projet"`, bascule en mode Maison si besoin).
+- Champ d'envie `datesRdv` (tableau de dates AAAA-MM-JJ) tenu à jour par `updateEnvieDevis` (`datesRdvDe` dans `js/storage.js`) ; rattrapage des anciens devis par `synchroniserDatesRdv` à la première ouverture d'Aujourd'hui Maison (sans toucher `updatedAt`). Le Worker lit seulement les envies `datesRdv` ARRAY_CONTAINS_ANY [aujourd'hui, demain], et seulement à l'heure des rappels.
+- Relance Maison : ajoute les devis à suivre (à contacter, reçus sans choix) et les projets en sommeil ; part aussi s'il n'y a rien à trier (« Maison : à suivre »). Calcul dans `worker/maison.js` (aucune lecture en plus : la relance lit déjà tout le foyer).
+- Projet en sommeil : tâches ouvertes et aucune activité (`updatedAt` du projet et de ses tâches, `revueLe`) depuis 21 jours. Étiquette « en sommeil » dans Projets ; section « En sommeil » dans Aujourd'hui Maison (Ouvrir, Plus tard = `revueLe`).
+- En magasin (`js/magasin.js`) : produits retenus des comparateurs (par magasin), planches, peinture à prévoir ; cocher « acheté » enregistre `achete` sur le produit ou la planche (la peinture : session seulement). Accès : ligne « 🛒 En magasin » d'Aujourd'hui Maison.
+- Bonne météo : bandeau dans Aujourd'hui Maison si le prochain week-end est sec (code météo ≤ 3, pluie ≤ 30 %) et qu'un projet d'une zone extérieure a des tâches ouvertes. Open-Meteo appelé par l'appli (`fetchMeteoSemaine` dans `js/meteo.js`), une fois par jour et par session ; position de la maison mémorisée sur l'appareil (`envie_position_maison`, arrondie au centième) à la première ouverture.
+
+## Enrichir les envies (lot 5, 2026-10-15)
+
+- Envie de saison : « Plus tard » → « À la saison… » → mois ; champs `moisIdeal` (1 à 12) et `revoirLe` = 1er de ce mois (l'an prochain si le mois est commencé) ; `updateEnvieSaison` (`js/storage.js`), `dateSaison` et `MOIS` (`js/tri-outils.js`). Affiché « idéale en mars » sur l'idée.
+- Intérêt du foyer : cœur par membre sur les idées de Trier ; champ `interets.{uid}` (booléen) ; `basculerInteret`.
+- Lancer une envie : Voyages : « En faire un voyage » dans Trier ouvre Nouveau voyage prérempli (titre, lieu), l'idée est rattachée au voyage créé (`openNouveauVoyage({ idee })`). Maison : bouton « En projet » sur les tâches à trier d'Aujourd'hui Maison (projet créé, la tâche en devient la première).
+- Revue de la semaine (`js/revue.js`) : ouverte par la relance (nouvelle interface) et par Plus > Autres. Voyages : idées à trier, prochains départs à 30 jours (score et premier manque). Maison : à trier, en retard (tout à demain), devis à suivre, projets en sommeil. Étapes vides sautées. `resumeMaison` et `toutReporterADemain` exportés par `js/maison.js`.
+- Dernière action : « dernière action il y a X jours » sur les cartes Projets (`derniereActivite`) ; section « Historique » (6 derniers : projet créé, tâches ajoutées, terminées) dans la fiche projet Maison.
+- Écarté : « Pourquoi j'en ai envie ».
+
+## Temps de calcul du service de notifications (2026-10-15)
+
+- Limite gratuite Cloudflare : 10 ms de calcul par passe. Une passe mesurait 34 ms : l'essentiel venait d'Intl.DateTimeFormat (heure de Paris).
+- `worker/temps.js` : décalage de Paris calculé sans Intl (règle européenne, dernier dimanche de mars et d'octobre à 1 h UTC), résultats d'`instantParis` et `ajouterJours` mémorisés ; vérifié contre Intl de 2025 à 2030 (`worker/tests/temps.test.mjs`).
+- `worker/voyage.js` : programme et dépenses n'examinent que le jour en cours (et la veille pour la fenêtre de 3 h).
+- Journal du service : onglet Observability du Worker « mes-envies » (adresse mes-envies.choudayer34.workers.dev) ; ligne « Passe terminée » avec le bilan toutes les 15 minutes.
+
+## Fiche projet Maison complète (2026-10-15)
+
+- Plus besoin de l'ancienne fiche : `js/maison-fiche-plus.js` ajoute à la fiche projet (`js/maison-fiche.js`) : Infos (titre, dates, budget prévu, feuille « Modifier »), Photos (ajout via Cloudinary, visionneuse, suppression avec Annuler), Notes et liens (écran `js/notes-liens.js`, désormais générique), Outils (Croquis, Simulation IA : ouvrent l'ancienne fiche directement sur la rubrique).
+- Tâches : feuille simple (titre, date, terminer, supprimer avec Annuler), aussi depuis Aujourd'hui Maison ; lien « Photos, devis ou outils propres à cette tâche » vers l'ancienne fiche de la tâche.
+- Anciennes rubriques « Checklist » et « À faire » : leurs éléments non cochés sont repris une fois en tâches du projet (date conservée) ; champ `listesConverties: true` sur le projet ou la tâche d'origine ; listes d'origine conservées en base.
+- Lieu et Évaluation ne sont plus proposés pour les projets Maison (données conservées).
+- L'ancienne fiche reste accessible en bas : « Ancienne fiche (secours) ».
+
+## Listes d'un voyage (2026-10-15)
+
+- `js/listes.js` : par défaut « À prendre » n'affiche que les éléments non cochés, par catégorie ; les cochés sont repliés dans « Déjà pris (n) » en bas ; filtres « À prendre » et « Déjà pris » ; cocher affiche « Annuler » 5 s ; en-tête « Reste N à prendre ».
+
+## Notes des billets (2026-10-16)
+
+- Champ facultatif `notes` sur un billet (chauffeur, téléphone, code, consignes), saisi dans le formulaire (`js/billet-form.js`). Un billet peut n'avoir qu'une note.
+- Affichage : billet en grand (`js/visionneuse.js`), avec liens et numéros cliquables (`notesEnHtml` dans `js/types-reservation.js`) ; aperçu 📝 dans Réservations.
+- Un billet sans fichier s'ouvre quand même (résumé, notes, « Aucun fichier joint ») depuis Réservations, Documents, Aujourd'hui et les notifications.
+- Bouton « ✏️ Modifier » en haut du billet affiché en grand (`options.voyageId`, sinon retrouvé par l'identifiant du billet).
+
+## Import d'un voyage complet (2026-12-01)
+
+- L'import « Importer des idées avec l'IA » (`js/voyage-import.js`) accepte en plus, sans changer l'ancien format :
+  - pour chaque idée : `"jour": "AAAA-MM-JJ"` et `"moment": "matin" | "midi" | "apres-midi" | "soir"` → l'étape est placée dans le Programme (`creerEnvieDansVoyage` reçoit `date` et `moment`) ;
+  - `"reservations": [{ "type", "nom", "debut", "heure", "fin", "adresse", "reference", "lien", "notes" }]` → ajoutées aux billets du voyage, sans doublon (même type, nom et date).
+- Logique dans `js/import-complet.js` (fonctions pures, `tests/import-complet.test.mjs`). Valeurs invalides ignorées sans bloquer l'import.
+
+## Préparer sur grand écran (2026-12-01)
+
+- `js/espace-pc.js` : dans le calendrier, un clic ouvre l'élément pour l'ajuster : réservation (billet, logement…) → formulaire du billet ; étape → sa fiche (le clic qui suit un glissement est ignoré) ; séjour → sa fiche. Les lignes de la carte « Réservations » s'ouvrent aussi. Avant : double-clic sur les étapes seulement, réservations non cliquables.
+
+## À faire (prochaine fois)
+
+- Billets : ajouter un bouton « Modifier » sur chaque ligne de l'écran Documents (le billet affiché en grand l'a depuis le 16/10).
+
+## Règles de livraison
+
+- Tests avant livraison.
+- Incrémenter `CACHE_NAME` dans `sw.js` à chaque livraison.
+- Zip des seuls fichiers modifiés, avec leur chemin exact (modules dans `js/`).
+- Aucun secret dans les fichiers versionnés.
