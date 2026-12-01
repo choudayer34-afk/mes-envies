@@ -32,7 +32,7 @@ test("chaque élément porte le nom du voyage et sa catégorie", () => {
     const titres = [...deplie.matchAll(/^SUMMARY:(.*)$/gm)].map(m => m[1]);
     assert.equal(titres.length, 8);
     assert.ok(titres.every(t => t.startsWith("[Voyage Exemple] ")));
-    assert.equal([...deplie.matchAll(/^CATEGORIES:EnVie · Voyage Exemple$/gm)].length, 8);
+    assert.equal([...deplie.matchAll(/^CATEGORIES:EnVie · Voyage Exemple,(Voyage|Logement|Vol|Train|Bus \/ ferry|Voiture|Parking|Restaurant|Activité|Réservation|Étape)\r?$/gm)].length, 8);
     assert.match(deplie, /X-WR-CALNAME:EnVie · Voyage Exemple/);
 });
 
@@ -92,4 +92,20 @@ test("abonnement : jeton base64url de 43 caractères, liens https et webcal", ()
     const l = liensAbonnement("https://serveur.test", "foyerDemo", "voyageDemo", j);
     assert.equal(l.https, `https://serveur.test/calendrier/foyerDemo/voyageDemo/${j}.ics`);
     assert.equal(l.webcal, `webcal://serveur.test/calendrier/foyerDemo/voyageDemo/${j}.ics`);
+});
+
+test("calendrier-ics : catégorie en tête du titre, privé seulement pour le fichier", () => {
+    const voyage = { id: "v1", titre: "Voyage test", date: { start: "2026-04-05", end: "2026-04-09" }, lieu: null };
+    const billets = [
+        { id: "b1", type: "logement", compagnie: "Hôtel factice", dateDepart: "2026-04-05", heureDepart: "16:00", retour: { dateDepart: "2026-04-08" } },
+        { id: "b2", type: "restaurant", dateDepart: "2026-04-06", heureDepart: "20:00" },
+        { id: "b3", type: "avion", compagnie: "Compagnie démo", dateDepart: "2026-04-05", heureDepart: "08:00" }
+    ];
+    const etapes = [{ id: "e1", titre: "Visite", date: { start: "2026-04-06" }, moment: "matin" }];
+    const ouvert = construireCalendrier(voyage, { billets, etapes, maintenant: 0, site: "https://exemple.test", prive: false }).ics.replace(/\r\n /g, "");
+    for (const attendu of ["🧳 Voyage (5 avril → 9 avril)", "🛏️ Logement · Hôtel factice (5 avril → 8 avril)", "🛏️ Logement · Arrivée : Hôtel factice", "🍽️ Restaurant", "✈️ Vol · Compagnie démo", "📍 Étape · Visite"]) {
+        assert.ok(ouvert.includes(`SUMMARY:[Voyage test] ${attendu}`), attendu);
+    }
+    assert.match(ouvert, /CATEGORIES:EnVie · Voyage test,Logement/);
+    assert.doesNotMatch(ouvert, /CLASS:PRIVATE/);
 });
