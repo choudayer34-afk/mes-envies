@@ -71,7 +71,8 @@ export function openEspacePc(voyageDepart = null) {
     document.body.appendChild(ecran);
     document.addEventListener("keydown", toucheClavier);
 
-    let glisse = null;   /* id de l'étape en cours de glissement */
+    let glisse = null;      /* id de l'étape en cours de glissement */
+    let finGlisse = 0;      /* moment de la fin du dernier glissement */
     let calOuvert = true;   /* le calendrier se replie après le choix d'un jour, pour voir la colonne */
     let jourCal = "";
 
@@ -154,7 +155,7 @@ export function openEspacePc(voyageDepart = null) {
                     </section>
                     <section class="niCarte niPcCarte">
                         <span class="niEtiquette">Réservations</span>
-                        ${billets.length ? billets.slice(0, 5).map(b => `<div class="niPcLigne"><span>${echapper([nomLieu(b.lieuDepart), nomLieu(b.destination)].filter(Boolean).join(" → ") || b.numeroVol || motType(b.type))}</span><span class="niDocSous">${b.dateDepart ? new Date(b.dateDepart + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : ""}</span></div>`).join("") : '<span class="niDocSous">Aucun billet ajouté</span>'}
+                        ${billets.length ? billets.slice(0, 5).map(b => `<button type="button" class="niPcLigne niPcOuvrable" data-billet="${echapper(b._idOrigine || b.id)}" title="Ouvrir et modifier" style="width:100%;background:none;border:0;font:inherit;color:inherit;text-align:left;padding:4px 0"><span>${echapper(emojiType(b.type) + " " + (b.compagnie || [nomLieu(b.lieuDepart), nomLieu(b.destination)].filter(Boolean).join(" → ") || b.numeroVol || motType(b.type)))}</span><span class="niDocSous">${b.dateDepart ? new Date(b.dateDepart + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : ""}</span></button>`).join("") : '<span class="niDocSous">Aucun billet ajouté</span>'}
                         <button type="button" class="niBouton" id="niPcBillet">Ajouter un billet</button>
                     </section>
                 </div>
@@ -175,7 +176,7 @@ export function openEspacePc(voyageDepart = null) {
     }
 
     function carteIdee(e, jour = false) {
-        return `<div class="niPcIdee" draggable="true" data-etape="${echapper(e.id)}">
+        return `<div class="niPcIdee niPcOuvrable" draggable="true" data-etape="${echapper(e.id)}" title="Cliquer pour ouvrir, glisser pour déplacer">
             <span class="niPcPoignee" aria-hidden="true">⠿</span>
             <div class="niDocTexte"><span class="niDocTitre">${echapper(e.titre || "Idée")}</span>${e.lieu?.nom || (jour && e.moment) ? `<span class="niDocSous">${echapper([jour ? libelleMoment(e.moment) : "", e.lieu?.nom].filter(Boolean).join(" · "))}</span>` : ""}</div>
         </div>`;
@@ -187,9 +188,9 @@ export function openEspacePc(voyageDepart = null) {
         return `
         <section class="niPcJour${p.jour === aujourdhui ? " niPcJourAuj" : ""}" data-jour="${p.jour}">
             <div class="niPcEnteteLigne"><span class="niDocTitre">J${i + 1} · ${echapper(date)}</span><span class="niTag${n ? "" : " niTagMaintenant"}">${n ? n + " prévu" + (n > 1 ? "s" : "") : "vide"}</span></div>
-            ${p.billets.map(b => `<div class="niPcFixe"><span class="niDocTitre">${echapper((b.heureDepart ? b.heureDepart + " " : "") + ([b.compagnie, b.numeroVol].filter(Boolean).join(" ") || motType(b.type)))}</span><span class="niDocSous">réservation</span></div>`).join("")}
+            ${p.billets.map(b => `<button type="button" class="niPcFixe niPcOuvrable" data-billet="${echapper(b._idOrigine || b.id)}" title="Ouvrir et modifier"><span class="niDocTitre">${echapper(emojiType(b.type) + " " + (b.heureDepart ? b.heureDepart + " " : "") + ([b.compagnie, b.numeroVol].filter(Boolean).join(" ") || motType(b.type)))}</span><span class="niDocSous">${echapper(motType(b.type).toLowerCase())}${b.notes ? " · 📝" : ""}</span></button>`).join("")}
             ${p.etapes.map(e => (e.date?.end && e.date.end !== e.date.start)
-                ? `<div class="niPcFixe"><span class="niDocTitre">${echapper(e.titre || "Séjour")}</span><span class="niDocSous">séjour</span></div>`
+                ? `<button type="button" class="niPcFixe niPcOuvrable" data-ouvrir-etape="${echapper(e.id)}" title="Ouvrir"><span class="niDocTitre">${echapper(e.titre || "Séjour")}</span><span class="niDocSous">séjour</span></button>`
                 : carteIdee(e, true)).join("")}
             ${n ? "" : '<div class="niPcVideJour">Glisser une idée du plateau</div>'}
             <div class="niPcZones" aria-hidden="true">
@@ -246,11 +247,24 @@ export function openEspacePc(voyageDepart = null) {
             });
             carte.addEventListener("dragend", () => {
                 glisse = null;
+                finGlisse = Date.now();
                 ecran.classList.remove("niPcEnGlisse");
                 ecran.querySelectorAll(".niPcSurvol").forEach(z => z.classList.remove("niPcSurvol"));
                 carte.classList.remove("niPcGlisse");
             });
-            carte.addEventListener("dblclick", () => { openEnvie(carte.dataset.etape); });
+            /* Un clic ouvre la fiche (le clic qui suit un glissement est ignoré). */
+            carte.addEventListener("click", () => {
+                if (Date.now() - finGlisse < 300) return;
+                openEnvie(carte.dataset.etape);
+            });
+        });
+
+        /* Réservations et séjours du calendrier : un clic ouvre la fiche pour l'ajuster. */
+        ecran.querySelectorAll("[data-billet]").forEach(bouton => {
+            bouton.addEventListener("click", () => openBilletForm(v.id, { billetId: bouton.dataset.billet, apres: dessiner }));
+        });
+        ecran.querySelectorAll("[data-ouvrir-etape]").forEach(bouton => {
+            bouton.addEventListener("click", () => openEnvie(bouton.dataset.ouvrirEtape));
         });
 
         const survol = (cible, actif) => cible.classList.toggle("niPcSurvol", actif);
