@@ -16,8 +16,10 @@
  Contenu de chaque événement : adresse (LOCATION), heure si connue, description, notes,
  liens nommés et lien direct vers l'élément dans EnVie.
  Heures en heure de Paris (Europe/Paris), valable aussi pour l'Espagne, l'Italie, etc.
- Événements marqués privés (CLASS:PRIVATE) : Outlook les affiche comme « Privé » aux personnes
- qui voient ton agenda.
+ Titre : « [Nom du voyage] <emoji> <Catégorie> · <détail> » (Logement, Vol, Restaurant, Étape…).
+ Fichier : événements marqués privés (CLASS:PRIVATE), car importés dans l'agenda principal que des
+ collègues peuvent voir. Abonnement : pas de CLASS:PRIVATE (option prive: false), car Outlook masque
+ alors le contenu même pour soi (« Rendez-vous privé ») ; un calendrier abonné n'est visible que par soi.
  Fonction pure : construireCalendrier(voyage, { billets, etapes, maintenant, site }).
 ==========================================================
 */
@@ -25,7 +27,13 @@
 const SITE = "https://mes-envies.pages.dev";
 const TRAJETS = ["avion", "train", "busferry"];
 const EMOJI = { avion: "✈️", train: "🚆", busferry: "🚌", voiture: "🚗", parking: "🅿️", logement: "🛏️", restaurant: "🍽️", activite: "🎟️", assurance: "🛡️", autre: "🎫" };
-const MOT = { avion: "Vol", train: "Train", busferry: "Trajet", voiture: "Location de voiture", parking: "Parking", logement: "Logement", restaurant: "Restaurant", activite: "Activité", assurance: "Assurance", autre: "Réservation" };
+const MOT = { avion: "Vol", train: "Train", busferry: "Bus / ferry", voiture: "Voiture", parking: "Parking", logement: "Logement", restaurant: "Restaurant", activite: "Activité", assurance: "Assurance", autre: "Réservation" };
+
+/* « Catégorie · détail », sans répéter la catégorie si le détail est vide ou identique. */
+function avecCategorie(categorie, detail) {
+    const d = String(detail || "").trim();
+    return d && d.toLowerCase() !== categorie.toLowerCase() ? `${categorie} · ${d}` : categorie;
+}
 /* Créneaux des moments de la journée (Programme). */
 const CRENEAUX = { matin: ["09:00", "12:00"], midi: ["12:00", "14:00"], "apres-midi": ["14:00", "18:00"], soir: ["19:00", "22:00"] };
 
@@ -133,8 +141,8 @@ function evenement(e, contexte) {
     ].filter(Boolean).join("\n\n");
     l.push(`DESCRIPTION:${echapperIcs(description)}`);
     l.push(`URL:${e.lienEnvie}`);
-    l.push(`CATEGORIES:${echapperIcs(contexte.categorie)}`);
-    l.push("CLASS:PRIVATE");
+    l.push(`CATEGORIES:${echapperIcs(contexte.categorie)}${e.categorie ? "," + echapperIcs(e.categorie) : ""}`);
+    if (contexte.prive) l.push("CLASS:PRIVATE");
     l.push("END:VEVENT");
 
     return l.map(plier).join("\r\n");
@@ -148,12 +156,13 @@ function evenement(e, contexte) {
  etapes  : envies rattachées au voyage
  Retourne { ics, nb, nomFichier }.
 */
-export function construireCalendrier(voyage, { billets = [], etapes = [], maintenant = Date.now(), site = SITE } = {}) {
+export function construireCalendrier(voyage, { billets = [], etapes = [], maintenant = Date.now(), site = SITE, prive = true } = {}) {
 
     const nomVoyage = (voyage.titre || "Voyage").replace(/[\[\]]/g, "").trim() || "Voyage";
     const contexte = {
         nomVoyage,
         categorie: `EnVie · ${nomVoyage}`,
+        prive,
         horodatage: new Date(maintenant).toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z"
     };
     const lienVoyage = `${site}/index.html?ouvrir=${encodeURIComponent(voyage.id)}`;
@@ -164,7 +173,8 @@ export function construireCalendrier(voyage, { billets = [], etapes = [], mainte
         const sansJour = etapes.filter(e => !e.supprime && !dateValide(e.date?.start)).map(e => `- ${e.titre || "Idée"}`);
         evts.push({
             uid: `voyage-${voyage.id}`,
-            titre: `🧳 Le voyage${dateValide(voyage.date.end) && voyage.date.end > voyage.date.start ? ` (${dateCourte(voyage.date.start)} → ${dateCourte(voyage.date.end)})` : ""}`,
+            categorie: "Voyage",
+            titre: `🧳 Voyage${dateValide(voyage.date.end) && voyage.date.end > voyage.date.start ? ` (${dateCourte(voyage.date.start)} → ${dateCourte(voyage.date.end)})` : ""}`,
             jour: voyage.date.start, jourFin: dateValide(voyage.date.end) ? voyage.date.end : voyage.date.start,
             lieu: adresse(voyage.lieu),
             description: sansJour.length ? `Idées pas encore placées :\n${sansJour.join("\n")}` : "",
@@ -176,7 +186,8 @@ export function construireCalendrier(voyage, { billets = [], etapes = [], mainte
     billets.filter(b => b && dateValide(b.dateDepart)).forEach(b => {
 
         const emoji = EMOJI[b.type] || "🎫";
-        const nom = b.compagnie || MOT[b.type] || "Réservation";
+        const mot = MOT[b.type] || "Réservation";
+        const nom = avecCategorie(mot, b.compagnie);
         const lienEnvie = `${lienVoyage}&billet=${encodeURIComponent(b.id)}`;
         const notes = b.notes ? `Notes :\n${b.notes}` : "";
         const ref = b.numeroVol ? `Référence : ${b.numeroVol}` : "";
@@ -187,14 +198,14 @@ export function construireCalendrier(voyage, { billets = [], etapes = [], mainte
             /* Trajet : aller, et retour s'il existe, à leurs heures. */
             const trajet = (de, vers) => [nomLieu(de), nomLieu(vers)].filter(Boolean).join(" → ");
             evts.push({
-                uid: `billet-${b.id}`, titre: `${emoji} ${nom}${trajet(b.lieuDepart, b.destination) ? " : " + trajet(b.lieuDepart, b.destination) : ""}`,
+                uid: `billet-${b.id}`, categorie: mot, titre: `${emoji} ${nom}${trajet(b.lieuDepart, b.destination) ? " : " + trajet(b.lieuDepart, b.destination) : ""}`,
                 jour: b.dateDepart, heure: heureValide(b.heureDepart) ? b.heureDepart : null,
                 jourFin: b.dateArrivee || b.dateDepart, heureFin: heureValide(b.heureArrivee) ? b.heureArrivee : null,
                 lieu: adresse(b.lieuDepart), description: [ref, notes].filter(Boolean).join("\n\n"), liens, lienEnvie
             });
             if (dateValide(b.retour?.dateDepart)) {
                 evts.push({
-                    uid: `billet-${b.id}-retour`, titre: `${emoji} ${nom} retour${trajet(b.destination, b.lieuDepart) ? " : " + trajet(b.destination, b.lieuDepart) : ""}`,
+                    uid: `billet-${b.id}-retour`, categorie: mot, titre: `${emoji} ${nom} retour${trajet(b.destination, b.lieuDepart) ? " : " + trajet(b.destination, b.lieuDepart) : ""}`,
                     jour: b.retour.dateDepart, heure: heureValide(b.retour.heureDepart) ? b.retour.heureDepart : null,
                     jourFin: b.retour.dateArrivee || b.retour.dateDepart, heureFin: heureValide(b.retour.heureArrivee) ? b.retour.heureArrivee : null,
                     lieu: adresse(b.destination), description: [b.retour.numeroVol ? `Référence : ${b.retour.numeroVol}` : ref, notes].filter(Boolean).join("\n\n"), liens,
@@ -209,14 +220,14 @@ export function construireCalendrier(voyage, { billets = [], etapes = [], mainte
         if (finSejour) {
             /* Séjour (logement, parking, location) : bande sur les nuits, et arrivée à l'heure prévue. */
             evts.push({
-                uid: `billet-${b.id}`, titre: `${emoji} ${nom} (${dateCourte(b.dateDepart)} → ${dateCourte(finSejour)})`,
+                uid: `billet-${b.id}`, categorie: mot, titre: `${emoji} ${nom} (${dateCourte(b.dateDepart)} → ${dateCourte(finSejour)})`,
                 jour: b.dateDepart, finExclusive: finSejour, lieu,
                 description: [heureValide(b.heureDepart) ? `Arrivée prévue à ${b.heureDepart}` : "", `Départ le ${dateCourte(finSejour)}`, ref, notes].filter(Boolean).join("\n"),
                 liens, lienEnvie
             });
             if (heureValide(b.heureDepart)) {
                 evts.push({
-                    uid: `billet-${b.id}-arrivee`, titre: `${emoji} Arrivée : ${nom}`,
+                    uid: `billet-${b.id}-arrivee`, categorie: mot, titre: `${emoji} ${avecCategorie(mot, `Arrivée${b.compagnie ? " : " + b.compagnie : ""}`)}`,
                     jour: b.dateDepart, heure: b.heureDepart, duree: 30, lieu,
                     description: [ref, notes].filter(Boolean).join("\n\n"), liens, lienEnvie
                 });
@@ -225,7 +236,7 @@ export function construireCalendrier(voyage, { billets = [], etapes = [], mainte
         }
 
         evts.push({
-            uid: `billet-${b.id}`, titre: `${emoji} ${nom}`,
+            uid: `billet-${b.id}`, categorie: mot, titre: `${emoji} ${nom}`,
             jour: b.dateDepart, heure: heureValide(b.heureDepart) ? b.heureDepart : null, duree: b.type === "restaurant" ? 90 : 60,
             lieu, description: [ref, notes].filter(Boolean).join("\n\n"), liens, lienEnvie
         });
@@ -236,7 +247,7 @@ export function construireCalendrier(voyage, { billets = [], etapes = [], mainte
         const creneau = CRENEAUX[e.moment];
         const surPlusieursJours = dateValide(e.date.end) && e.date.end > e.date.start;
         evts.push({
-            uid: `etape-${e.id}`, titre: `📍 ${e.titre || "Étape"}`,
+            uid: `etape-${e.id}`, categorie: "Étape", titre: `📍 ${avecCategorie("Étape", e.titre)}`,
             jour: e.date.start, jourFin: surPlusieursJours ? e.date.end : null,
             heure: creneau && !surPlusieursJours ? creneau[0] : null, heureFin: creneau && !surPlusieursJours ? creneau[1] : null,
             lieu: adresse(e.lieu), description: e.description || "", liens: lignesLiens(e.urls),

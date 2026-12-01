@@ -98,15 +98,15 @@ export async function ouvrirCalendrierVoyage(voyageId) {
             <div class="niFeuille" role="dialog" aria-label="Exporter vers Outlook">
                 <div class="niPoignee"></div>
                 <h2 class="niTitreSection" style="font-size:22px">📅 Exporter vers Outlook</h2>
-                <p class="niCalSous">Tout le programme de « ${echapperHtml(voyage.titre || "ce voyage")} », en événements privés.</p>
+                <p class="niCalSous">Tout le programme de « ${echapperHtml(voyage.titre || "ce voyage")} ».</p>
 
                 <h3 class="niCalTitre">Une fois</h3>
-                <p class="niCalSous">Un fichier à ouvrir : les changements faits ensuite dans EnVie ne suivent pas.</p>
+                <p class="niCalSous">Un fichier à ouvrir : événements privés dans ton agenda ; les changements faits ensuite dans EnVie ne suivent pas.</p>
                 <button type="button" class="niBouton" data-cal="fichier">⬇️ Télécharger le fichier</button>
 
                 <h3 class="niCalTitre">S'abonner (mise à jour automatique)</h3>
                 ${liens ? `
-                    <p class="niCalSous">Outlook relit ce lien de lui-même, toutes les quelques heures. Lien personnel : ne le partage pas (il contient les adresses du voyage).</p>
+                    <p class="niCalSous">Outlook relit ce lien de lui-même, toutes les quelques heures. Calendrier à part, visible par toi seul. Lien personnel : ne le partage pas (il contient les adresses du voyage).</p>
                     <input class="niRecherche niCalLien" type="text" readonly value="${echapperHtml(liens.https)}" aria-label="Lien d'abonnement">
                     <div class="niBoutons" style="margin-top:8px;flex-wrap:wrap">
                         <button type="button" class="niBouton niBoutonPrimaire" data-cal="copier">🔗 Copier le lien</button>
