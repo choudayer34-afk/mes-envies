@@ -4,7 +4,7 @@ Mis à jour le 2026-10-15 (fiche projet Maison complète).
 
 ## Version
 
-- Version du cache du service worker : `envie-cache-v289` (à incrémenter à chaque livraison).
+- Version du cache du service worker : `envie-cache-v290` (à incrémenter à chaque livraison).
 
 ## Architecture
 
@@ -139,6 +139,8 @@ Fonctionnement :
 ## Préparer sur grand écran (2026-12-01)
 
 - `js/espace-pc.js` : dans le calendrier, un clic ouvre l'élément pour l'ajuster : réservation (billet, logement…) → formulaire du billet ; étape → sa fiche (le clic qui suit un glissement est ignoré) ; séjour → sa fiche. Les lignes de la carte « Réservations » s'ouvrent aussi. Avant : double-clic sur les étapes seulement, réservations non cliquables.
+- Planning (`js/planning-sejours.js`, fonctions pures, `tests/planning-sejours.test.mjs`) : chaque jour = 2 colonnes de grille ; les séjours (logement, parking, location de voiture avec date de fin, étape sur plusieurs jours) sont des bandes alignées, du milieu du jour d'arrivée au milieu du jour de départ, sur des lignes partagées (logements enchaînés sur la même ligne) ; ils ne sont plus répétés dans les colonnes (aller et « retour »). Les trajets (avion, train, bus) gardent aller et retour sur leurs jours.
+- Couleurs par typologie (classes `niTypo-*` dans `ni.css`, légende au-dessus) : étape, logement, transport, voiture/parking, restaurant, activité, autre. Lieu des étapes raccourci au premier morceau de l'adresse.
 
 ## À faire (prochaine fois)
 

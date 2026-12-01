@@ -539,7 +539,21 @@ body:has(#niPc) .niFeuilleFond{z-index:2250;}
 .niPcCentre{padding:20px 24px;display:flex;flex-direction:column;gap:16px;overflow-y:auto;min-width:0;}
 .niPcEntete{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
 .niPcPuces{display:flex;gap:8px;flex-wrap:wrap;}
-.niPcJours{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:12px;align-items:start;overflow-x:auto;padding-bottom:6px;}
+/* Planning : chaque jour = 2 colonnes (matin, soir) ; ligne 1 = en-têtes, puis bandes des séjours, puis contenus. */
+.niPcJours{display:grid;column-gap:6px;row-gap:8px;align-items:start;overflow-x:auto;padding-bottom:6px;}
+.niPcJourTete{padding:0 2px;}
+.niPcBande{font:inherit;color:inherit;text-align:left;border:1px solid var(--ni-line);border-left-width:5px;border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;gap:1px;min-width:0;cursor:pointer;}
+.niPcBande .niDocTitre,.niPcBande .niDocSous{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+/* Couleurs par typologie (fond doux, bordure gauche marquée). */
+.niTypo-idee{background:#FFFFFF;border-left:5px solid #0F766E !important;}
+.niTypo-logement{background:#F1ECFC;border-left:5px solid #7C5CD6 !important;}
+.niTypo-transport{background:#E7F1FB;border-left:5px solid #2B7BC0 !important;}
+.niTypo-voiture{background:#EEF1F5;border-left:5px solid #64748B !important;}
+.niTypo-restaurant{background:#FDF1E4;border-left:5px solid #D9822B !important;}
+.niTypo-activite{background:#E8F6EF;border-left:5px solid #2E9E6A !important;}
+.niTypo-autre{background:#F3F4F6;border-left:5px solid #9CA3AF !important;}
+.niPcLegende{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px;}
+.niPcPastille{font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid var(--ni-line);}
 .niPcJour{display:flex;flex-direction:column;gap:8px;min-width:0;}
 .niPcJourAuj .niDocTitre{color:#0F5F58;}
 .niPcEnteteLigne{display:flex;justify-content:space-between;align-items:center;gap:8px;}

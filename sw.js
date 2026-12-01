@@ -1,4 +1,4 @@
-const CACHE_NAME = 'envie-cache-v289';
+const CACHE_NAME = 'envie-cache-v290';
 
  
  
