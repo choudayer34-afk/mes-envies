@@ -4,7 +4,7 @@ Mis à jour le 2026-10-15 (fiche projet Maison complète).
 
 ## Version
 
-- Version du cache du service worker : `envie-cache-v290` (à incrémenter à chaque livraison).
+- Version du cache du service worker : `envie-cache-v291` (à incrémenter à chaque livraison).
 
 ## Architecture
 
@@ -141,6 +141,13 @@ Fonctionnement :
 - `js/espace-pc.js` : dans le calendrier, un clic ouvre l'élément pour l'ajuster : réservation (billet, logement…) → formulaire du billet ; étape → sa fiche (le clic qui suit un glissement est ignoré) ; séjour → sa fiche. Les lignes de la carte « Réservations » s'ouvrent aussi. Avant : double-clic sur les étapes seulement, réservations non cliquables.
 - Planning (`js/planning-sejours.js`, fonctions pures, `tests/planning-sejours.test.mjs`) : chaque jour = 2 colonnes de grille ; les séjours (logement, parking, location de voiture avec date de fin, étape sur plusieurs jours) sont des bandes alignées, du milieu du jour d'arrivée au milieu du jour de départ, sur des lignes partagées (logements enchaînés sur la même ligne) ; ils ne sont plus répétés dans les colonnes (aller et « retour »). Les trajets (avion, train, bus) gardent aller et retour sur leurs jours.
 - Couleurs par typologie (classes `niTypo-*` dans `ni.css`, légende au-dessus) : étape, logement, transport, voiture/parking, restaurant, activité, autre. Lieu des étapes raccourci au premier morceau de l'adresse.
+
+## Export du voyage vers Outlook (2026-12-01)
+
+- `js/calendrier-voyage.js` : fichier .ics de tout le programme (Outlook, Google Agenda, Calendrier Apple). Boutons « 📅 Exporter vers Outlook » dans Préparer (en-tête) et dans le menu « … » de la fiche voyage. Sur iPhone : feuille de partage ; sur ordinateur : téléchargement.
+- Contenu : le voyage (journée entière), les séjours (journées entières sur les nuits + « Arrivée » à l'heure prévue), les trajets (aller et retour à leurs heures), restaurants et activités, les étapes datées (créneau du moment : matin 9-12 h, midi 12-14 h, après-midi 14-18 h, soir 19-22 h ; sinon journée entière). Les idées sans jour sont listées dans la description du voyage.
+- Repérage : titre « [Nom du voyage] … », catégorie « EnVie · Nom du voyage », nom de calendrier identique ; UID stable `envie-<sorte>-<id>@mes-envies.pages.dev`.
+- Chaque événement : adresse (LOCATION), description, notes, liens nommés, lien direct vers l'élément (`?ouvrir=<id>&billet=<id>`). Heures en Europe/Paris (VTIMEZONE fourni). Tests : `tests/calendrier-voyage.test.mjs`.
 
 ## À faire (prochaine fois)
 
