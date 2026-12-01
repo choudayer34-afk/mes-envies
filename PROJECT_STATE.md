@@ -4,7 +4,7 @@ Mis à jour le 2026-10-15 (fiche projet Maison complète).
 
 ## Version
 
-- Version du cache du service worker : `envie-cache-v288` (à incrémenter à chaque livraison).
+- Version du cache du service worker : `envie-cache-v289` (à incrémenter à chaque livraison).
 
 ## Architecture
 
@@ -135,6 +135,10 @@ Fonctionnement :
   - pour chaque idée : `"jour": "AAAA-MM-JJ"` et `"moment": "matin" | "midi" | "apres-midi" | "soir"` → l'étape est placée dans le Programme (`creerEnvieDansVoyage` reçoit `date` et `moment`) ;
   - `"reservations": [{ "type", "nom", "debut", "heure", "fin", "adresse", "reference", "lien", "notes" }]` → ajoutées aux billets du voyage, sans doublon (même type, nom et date).
 - Logique dans `js/import-complet.js` (fonctions pures, `tests/import-complet.test.mjs`). Valeurs invalides ignorées sans bloquer l'import.
+
+## Préparer sur grand écran (2026-12-01)
+
+- `js/espace-pc.js` : dans le calendrier, un clic ouvre l'élément pour l'ajuster : réservation (billet, logement…) → formulaire du billet ; étape → sa fiche (le clic qui suit un glissement est ignoré) ; séjour → sa fiche. Les lignes de la carte « Réservations » s'ouvrent aussi. Avant : double-clic sur les étapes seulement, réservations non cliquables.
 
 ## À faire (prochaine fois)
 

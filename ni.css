@@ -544,6 +544,9 @@ body:has(#niPc) .niFeuilleFond{z-index:2250;}
 .niPcJourAuj .niDocTitre{color:#0F5F58;}
 .niPcEnteteLigne{display:flex;justify-content:space-between;align-items:center;gap:8px;}
 .niPcFixe,.niPcIdee{background:#fff;border:1px solid var(--ni-line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;}
+.niPcFixe{font:inherit;color:inherit;text-align:left;width:100%;}
+.niPcOuvrable{cursor:pointer;}
+.niPcOuvrable:hover{border-color:var(--ni-accent,#0F766E);}
 .niPcIdee{flex-direction:row;align-items:center;gap:8px;cursor:grab;}
 .niPcIdee:active{cursor:grabbing;}
 .niPcPoignee{color:var(--ni-muted);}
