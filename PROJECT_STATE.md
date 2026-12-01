@@ -4,7 +4,7 @@ Mis à jour le 2026-10-15 (fiche projet Maison complète).
 
 ## Version
 
-- Version du cache du service worker : `envie-cache-v287` (à incrémenter à chaque livraison).
+- Version du cache du service worker : `envie-cache-v288` (à incrémenter à chaque livraison).
 
 ## Architecture
 
@@ -128,6 +128,13 @@ Fonctionnement :
 - Affichage : billet en grand (`js/visionneuse.js`), avec liens et numéros cliquables (`notesEnHtml` dans `js/types-reservation.js`) ; aperçu 📝 dans Réservations.
 - Un billet sans fichier s'ouvre quand même (résumé, notes, « Aucun fichier joint ») depuis Réservations, Documents, Aujourd'hui et les notifications.
 - Bouton « ✏️ Modifier » en haut du billet affiché en grand (`options.voyageId`, sinon retrouvé par l'identifiant du billet).
+
+## Import d'un voyage complet (2026-12-01)
+
+- L'import « Importer des idées avec l'IA » (`js/voyage-import.js`) accepte en plus, sans changer l'ancien format :
+  - pour chaque idée : `"jour": "AAAA-MM-JJ"` et `"moment": "matin" | "midi" | "apres-midi" | "soir"` → l'étape est placée dans le Programme (`creerEnvieDansVoyage` reçoit `date` et `moment`) ;
+  - `"reservations": [{ "type", "nom", "debut", "heure", "fin", "adresse", "reference", "lien", "notes" }]` → ajoutées aux billets du voyage, sans doublon (même type, nom et date).
+- Logique dans `js/import-complet.js` (fonctions pures, `tests/import-complet.test.mjs`). Valeurs invalides ignorées sans bloquer l'import.
 
 ## À faire (prochaine fois)
 
