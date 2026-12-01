@@ -70,7 +70,8 @@ test("bon jeton : calendrier privé, éléments privés des autres et supprimés
     assert.match(texte, /Visite commune/);
     assert.doesNotMatch(texte, /Surprise privée|Supprimée/);
     assert.match(texte, /https:\/\/site\.example\.test\/index\.html\?ouvrir=voyageDemo/);
-    assert.equal((texte.match(/^CLASS:PRIVATE\r?$/gm) || []).length, (texte.match(/^BEGIN:VEVENT\r?$/gm) || []).length);
+    assert.doesNotMatch(texte, /CLASS:PRIVATE/);
+    assert.match(texte, /SUMMARY:\[Voyage démo\] 📍 Étape · Visite commune/);
 });
 
 test("mauvais jeton, lien coupé, voyage absent ou supprimé : 404 sans lire les étapes", async () => {
