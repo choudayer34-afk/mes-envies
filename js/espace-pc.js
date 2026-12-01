@@ -13,6 +13,7 @@
 import { calendrierVoyage } from "./jours.js";
 import { openBilletForm } from "./billet-form.js";
 import { emojiType, motType, nomLieu } from "./types-reservation.js";
+import { calculerSejours, typologie, lieuCourt } from "./planning-sejours.js";
 import { getEnvies, isContainerCategory, updateEnvieDate, updateEnvieMoment, createEnvie } from "./storage.js";
 import { listerBillets, dateLocaleISO } from "./documents.js";
 import { listeJours, etapesDuJour, plateau, MOMENTS, libelleMoment } from "./programme.js";
@@ -86,12 +87,20 @@ export function openEspacePc(voyageDepart = null) {
         const aujourdhui = dateLocaleISO();
         const nbVoyageurs = (v.personnesIds || []).length;
 
+        /* Séjours (logement, parking, étape sur plusieurs jours) : bandes alignées sur les jours. */
+        const etapesVoyage = getEnvies().filter(e => e.voyageId === v.id && !e.supprime);
+        const sejours = calculerSejours(jours, v.billets || [], etapesVoyage);
+        const etapesSejour = new Set(sejours.bandes.filter(b => b.sorte === "etape").map(b => b.id));
+
         const parJour = jours.map(j => ({
             jour: j,
-            etapes: etapesDuJour(v.id, j),
-            billets: billets.filter(b => b.dateDepart === j)
+            etapes: etapesDuJour(v.id, j).filter(e => !etapesSejour.has(e.id)),
+            billets: billets.filter(b => b.dateDepart === j && !sejours.billetsMasques.has(b.id)),
+            sejours: sejours.bandes.filter(b => b.debut === j).length
         }));
-        const planifies = parJour.filter(p => p.etapes.length || p.billets.length).length;
+        const planifies = parJour.filter(p => p.etapes.length || p.billets.length || sejours.bandes.some(b => b.debut <= p.jour && p.jour < b.fin)).length;
+        /* Une réservation sur plusieurs jours compte une fois (pas d'aller et de « retour » pour un logement). */
+        const reservations = billets.filter(b => !(b._sens === "retour" && sejours.billetsMasques.has(b.id)));
 
         const checklist = v.checklist || [];
         const faits = checklist.filter(i => i.checked).length;
@@ -128,7 +137,7 @@ export function openEspacePc(voyageDepart = null) {
                 </div>
 
                 <div class="niPcPuces">
-                    <span class="niTag${billets.length ? "" : " niTagMaintenant"}">Réservations · ${billets.length}</span>
+                    <span class="niTag${reservations.length ? "" : " niTagMaintenant"}">Réservations · ${reservations.length}</span>
                     <span class="niTag">Programme ${planifies} / ${jours.length}</span>
                     <span class="niTag">Dépenses ${euros(depenses)}</span>
                     <span class="niTag">Listes ${faits} / ${checklist.length}</span>
@@ -138,12 +147,17 @@ export function openEspacePc(voyageDepart = null) {
                 ${jours.length > 1 ? `
                 <details class="niPcCal"${calOuvert ? " open" : ""}>
                     <summary>Calendrier du voyage <span class="niDocSous" id="niPcCalInfo">${jourCal ? echapper("· " + new Date(jourCal + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })) : "cliquer un jour pour y aller, ou y glisser une idée"}</span></summary>
-                    ${calendrierVoyage(jours, jourCal || aujourdhui, new Map(parJour.map(p => [p.jour, p.etapes.length + p.billets.length])))}
+                    ${calendrierVoyage(jours, jourCal || aujourdhui, new Map(parJour.map(p => [p.jour, p.etapes.length + p.billets.length + p.sejours])))}
                 </details>` : ""}
 
                 ${jours.length ? `
-                <div class="niPcJours">
-                    ${parJour.map((p, i) => colonne(p, i, aujourdhui)).join("")}
+                <div class="niPcLegende" aria-label="Légende des couleurs">
+                    <span class="niPcPastille niTypo-idee">Étape</span><span class="niPcPastille niTypo-logement">Logement</span><span class="niPcPastille niTypo-transport">Transport</span><span class="niPcPastille niTypo-voiture">Voiture, parking</span><span class="niPcPastille niTypo-restaurant">Restaurant</span><span class="niPcPastille niTypo-activite">Activité</span>
+                </div>
+                <div class="niPcJours" style="grid-template-columns:repeat(${jours.length * 2},minmax(110px,1fr))">
+                    ${parJour.map((p, i) => entete(p, i, aujourdhui)).join("")}
+                    ${sejours.bandes.map(bande).join("")}
+                    ${parJour.map((p, i) => colonne(p, i, aujourdhui, sejours.lignes)).join("")}
                 </div>` : '<div class="niBandeau">Ajoute des dates au voyage pour construire le programme jour par jour.</div>'}
 
                 <div class="niPcBas">
@@ -155,7 +169,7 @@ export function openEspacePc(voyageDepart = null) {
                     </section>
                     <section class="niCarte niPcCarte">
                         <span class="niEtiquette">Réservations</span>
-                        ${billets.length ? billets.slice(0, 5).map(b => `<button type="button" class="niPcLigne niPcOuvrable" data-billet="${echapper(b._idOrigine || b.id)}" title="Ouvrir et modifier" style="width:100%;background:none;border:0;font:inherit;color:inherit;text-align:left;padding:4px 0"><span>${echapper(emojiType(b.type) + " " + (b.compagnie || [nomLieu(b.lieuDepart), nomLieu(b.destination)].filter(Boolean).join(" → ") || b.numeroVol || motType(b.type)))}</span><span class="niDocSous">${b.dateDepart ? new Date(b.dateDepart + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : ""}</span></button>`).join("") : '<span class="niDocSous">Aucun billet ajouté</span>'}
+                        ${reservations.length ? reservations.slice(0, 6).map(b => `<button type="button" class="niPcLigne niPcOuvrable" data-billet="${echapper(b._idOrigine || b.id)}" title="Ouvrir et modifier" style="width:100%;background:none;border:0;font:inherit;color:inherit;text-align:left;padding:4px 0"><span>${echapper(emojiType(b.type) + " " + (b.compagnie || [nomLieu(b.lieuDepart), nomLieu(b.destination)].filter(Boolean).join(" → ") || b.numeroVol || motType(b.type)))}</span><span class="niDocSous">${[b.dateDepart, sejours.billetsMasques.has(b.id) ? b.retour?.dateDepart : null].filter(Boolean).map(d => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" })).join(" → ")}</span></button>`).join("") : '<span class="niDocSous">Aucun billet ajouté</span>'}
                         <button type="button" class="niBouton" id="niPcBillet">Ajouter un billet</button>
                     </section>
                 </div>
@@ -176,22 +190,36 @@ export function openEspacePc(voyageDepart = null) {
     }
 
     function carteIdee(e, jour = false) {
-        return `<div class="niPcIdee niPcOuvrable" draggable="true" data-etape="${echapper(e.id)}" title="Cliquer pour ouvrir, glisser pour déplacer">
+        return `<div class="niPcIdee niPcOuvrable niTypo-idee" draggable="true" data-etape="${echapper(e.id)}" title="Cliquer pour ouvrir, glisser pour déplacer">
             <span class="niPcPoignee" aria-hidden="true">⠿</span>
-            <div class="niDocTexte"><span class="niDocTitre">${echapper(e.titre || "Idée")}</span>${e.lieu?.nom || (jour && e.moment) ? `<span class="niDocSous">${echapper([jour ? libelleMoment(e.moment) : "", e.lieu?.nom].filter(Boolean).join(" · "))}</span>` : ""}</div>
+            <div class="niDocTexte"><span class="niDocTitre">${echapper(e.titre || "Idée")}</span>${e.lieu?.nom || (jour && e.moment) ? `<span class="niDocSous">${echapper([jour ? libelleMoment(e.moment) : "", lieuCourt(e.lieu?.nom)].filter(Boolean).join(" · "))}</span>` : ""}</div>
         </div>`;
     }
 
-    function colonne(p, i, aujourdhui) {
-        const n = p.etapes.length + p.billets.length;
+    function entete(p, i, aujourdhui) {
+        const n = p.etapes.length + p.billets.length + p.sejours;
         const date = new Date(p.jour + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+        return `<div class="niPcEnteteLigne niPcJourTete${p.jour === aujourdhui ? " niPcJourAuj" : ""}" style="grid-row:1;grid-column:${2 * i + 1} / span 2">
+            <span class="niDocTitre">J${i + 1} · ${echapper(date)}</span><span class="niTag${n ? "" : " niTagMaintenant"}">${n ? n + " prévu" + (n > 1 ? "s" : "") : "vide"}</span>
+        </div>`;
+    }
+
+    /* Bande d'un séjour : du milieu du jour d'arrivée au milieu du jour de départ. */
+    function bande(b) {
+        const quand = [b.debut, b.fin].map(d => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" })).join(" → ");
+        const attribut = b.sorte === "billet" ? `data-billet="${echapper(b.id)}"` : `data-ouvrir-etape="${echapper(b.id)}"`;
+        const titre = b.sorte === "billet" ? `${emojiType(b.type)} ${b.titre || motType(b.type)}` : b.titre;
+        return `<button type="button" class="niPcBande niPcOuvrable niTypo-${typologie(b.type)}" ${attribut} style="grid-row:${2 + b.ligne};grid-column:${b.colonneDebut} / ${b.colonneFin}" title="${echapper(titre + " · " + quand)} : ouvrir et modifier">
+            <span class="niDocTitre">${echapper(titre)}</span><span class="niDocSous">${echapper(quand)}${b.heure ? " · arrivée " + echapper(b.heure) : ""}${b.notes ? " · 📝" : ""}</span>
+        </button>`;
+    }
+
+    function colonne(p, i, aujourdhui, lignesSejours = 0) {
+        const n = p.etapes.length + p.billets.length;
         return `
-        <section class="niPcJour${p.jour === aujourdhui ? " niPcJourAuj" : ""}" data-jour="${p.jour}">
-            <div class="niPcEnteteLigne"><span class="niDocTitre">J${i + 1} · ${echapper(date)}</span><span class="niTag${n ? "" : " niTagMaintenant"}">${n ? n + " prévu" + (n > 1 ? "s" : "") : "vide"}</span></div>
-            ${p.billets.map(b => `<button type="button" class="niPcFixe niPcOuvrable" data-billet="${echapper(b._idOrigine || b.id)}" title="Ouvrir et modifier"><span class="niDocTitre">${echapper(emojiType(b.type) + " " + (b.heureDepart ? b.heureDepart + " " : "") + ([b.compagnie, b.numeroVol].filter(Boolean).join(" ") || motType(b.type)))}</span><span class="niDocSous">${echapper(motType(b.type).toLowerCase())}${b.notes ? " · 📝" : ""}</span></button>`).join("")}
-            ${p.etapes.map(e => (e.date?.end && e.date.end !== e.date.start)
-                ? `<button type="button" class="niPcFixe niPcOuvrable" data-ouvrir-etape="${echapper(e.id)}" title="Ouvrir"><span class="niDocTitre">${echapper(e.titre || "Séjour")}</span><span class="niDocSous">séjour</span></button>`
-                : carteIdee(e, true)).join("")}
+        <section class="niPcJour${p.jour === aujourdhui ? " niPcJourAuj" : ""}" data-jour="${p.jour}" style="grid-row:${2 + lignesSejours};grid-column:${2 * i + 1} / span 2">
+            ${p.billets.map(b => `<button type="button" class="niPcFixe niPcOuvrable niTypo-${typologie(b.type)}" data-billet="${echapper(b._idOrigine || b.id)}" title="Ouvrir et modifier"><span class="niDocTitre">${echapper(emojiType(b.type) + " " + (b.heureDepart ? b.heureDepart + " " : "") + ([b.compagnie, b.numeroVol].filter(Boolean).join(" ") || motType(b.type)))}</span><span class="niDocSous">${echapper(motType(b.type).toLowerCase())}${b._sens === "retour" ? " retour" : ""}${b.notes ? " · 📝" : ""}</span></button>`).join("")}
+            ${p.etapes.map(e => carteIdee(e, true)).join("")}
             ${n ? "" : '<div class="niPcVideJour">Glisser une idée du plateau</div>'}
             <div class="niPcZones" aria-hidden="true">
                 ${MOMENTS.map(m => `<div class="niPcZone" data-moment="${m.id}">${m.libelle}</div>`).join("")}
