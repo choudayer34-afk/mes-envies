@@ -4,7 +4,7 @@ Mis à jour le 2026-10-15 (fiche projet Maison complète).
 
 ## Version
 
-- Version du cache du service worker : `envie-cache-v292` (à incrémenter à chaque livraison).
+- Version du cache du service worker : `envie-cache-v293` (à incrémenter à chaque livraison).
 
 ## Architecture
 
@@ -146,7 +146,8 @@ Fonctionnement :
 
 - `js/calendrier-ics.js` : construction du calendrier (fonctions pures). `worker/calendrier-ics.js` en est une copie exacte (test qui le vérifie) : toute modification se fait dans les deux.
 - `js/calendrier-voyage.js` : feuille « 📅 Exporter vers Outlook » (Préparer, en-tête ; menu « … » de la fiche voyage) : « Télécharger le fichier » (iPhone : feuille de partage ; ordinateur : téléchargement) ou « S'abonner » (lien privé).
-- Tous les événements sont privés (`CLASS:PRIVATE`), fichier comme abonnement.
+- Fichier : événements privés (`CLASS:PRIVATE`), car importés dans l'agenda principal. Abonnement : sans `CLASS:PRIVATE` (option `prive: false`), car Outlook classique affiche alors « Rendez-vous privé » sans contenu, même pour soi ; le calendrier abonné n'est visible que par la personne abonnée (v293).
+- Titres : « [Nom du voyage] <emoji> <Catégorie> · <détail> » (Voyage, Logement, Vol, Train, Bus / ferry, Voiture, Parking, Restaurant, Activité, Réservation, Étape) ; la catégorie est aussi ajoutée dans CATEGORIES (v293).
 - Contenu : le voyage (journée entière), les séjours (journées entières sur les nuits + « Arrivée » à l'heure prévue), les trajets (aller et retour à leurs heures), restaurants et activités, les étapes datées (créneau du moment : matin 9-12 h, midi 12-14 h, après-midi 14-18 h, soir 19-22 h ; sinon journée entière). Les idées sans jour sont listées dans la description du voyage.
 - Repérage : titre « [Nom du voyage] … », catégorie « EnVie · Nom du voyage », nom de calendrier identique ; UID stable `envie-<sorte>-<id>@mes-envies.pages.dev`.
 - Chaque événement : adresse (LOCATION), description, notes, liens nommés, lien direct vers l'élément (`?ouvrir=<id>&billet=<id>`). Heures en Europe/Paris (VTIMEZONE fourni). Tests : `tests/calendrier-voyage.test.mjs`.
