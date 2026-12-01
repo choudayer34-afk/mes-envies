@@ -6,7 +6,8 @@
  - lien coupé, voyage supprimé ou jeton différent : 404, sans dire pourquoi ;
  - seuls les éléments visibles par la personne qui a créé le lien sont servis (les éléments privés
    des autres membres du foyer restent hors du calendrier) ;
- - tous les événements sont privés (CLASS:PRIVATE, voir calendrier-ics.js).
+ - sans CLASS:PRIVATE : Outlook masquerait le contenu même pour soi ; le calendrier abonné
+   n'est visible que par la personne abonnée.
  Coût : 1 lecture du voyage + 1 lecture par étape, à chaque rafraîchissement d'Outlook (quelques heures).
 */
 
@@ -43,7 +44,7 @@ export async function servirCalendrier(chemin, contexte, { fetchFn = fetch, meth
     const etapes = enfants.filter(e => auteur ? visiblePour(e, auteur) : (!e.supprime && e.visibilite !== "prive"));
 
     const site = contexte.SITE_URL ? new URL(contexte.SITE_URL).origin : "https://mes-envies.pages.dev";
-    const { ics, nomFichier } = construireCalendrier(voyage, { billets: voyage.billets || [], etapes, site, maintenant });
+    const { ics, nomFichier } = construireCalendrier(voyage, { billets: voyage.billets || [], etapes, site, maintenant, prive: false });
 
     return new Response(methode === "HEAD" ? null : ics, {
         status: 200,
