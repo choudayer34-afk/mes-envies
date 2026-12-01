@@ -1455,7 +1455,9 @@ export function creerEnvieDansVoyage(voyageId, data) {
             longitude: data.lieu?.longitude ?? null
         },
 
-        date: null,
+        /* Import complet : jour (AAAA-MM-JJ) et moment facultatifs, pour placer l'étape dans le Programme. */
+        date: data.date || null,
+        moment: data.moment || null,
         personnesIds: [],
         jourGroupId: null,
         ordre: Date.now(),

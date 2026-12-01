@@ -1,6 +1,7 @@
 import { searchLocation } from "./location.js";
 import { showToast } from "./toast.js";
-import { creerEnvieDansVoyage, getEnvieCategories, getPromptImport, getEnvies, telechargerPhotoDepuisUrl } from "./storage.js";
+import { creerEnvieDansVoyage, getEnvieCategories, getPromptImport, getEnvies, telechargerPhotoDepuisUrl, updateEnvieBillets } from "./storage.js";
+import { normaliserImportComplet, construireBillets } from "./import-complet.js";
 import { getDureeJours } from "./periode.js";
 import { getPersonnes, calculerAgeDepuisNaissance } from "./storage.js";
 
@@ -275,6 +276,7 @@ function closeVoyageImport() {
 }
 
 let ideesAImporter = [];
+let reservationsAImporter = [];   /* import complet : logements et autres réservations */
 
 function normaliserGuillemets(texte) {
 
@@ -329,6 +331,7 @@ function analyserImportVoyage() {
 
     reportEl.innerHTML = "";
     ideesAImporter = [];
+    reservationsAImporter = [];
 
     if (!input) {
         reportEl.innerHTML = `<div class="emptyState">Colle d'abord le JSON généré.</div>`;
@@ -362,7 +365,11 @@ function analyserImportVoyage() {
 
     }
 
-    const idees = data.idees || [];
+    /* Import complet : jour et moment des idées, réservations. Sans ces champs, rien ne change. */
+    const complet = normaliserImportComplet(data);
+    reservationsAImporter = complet.reservations;
+
+    const idees = complet.idees;
     const valides = idees.filter(i => i.titre);
 
     ideesAImporter = valides.map(i => {
@@ -557,8 +564,12 @@ function renderRapportImport() {
     }
 
 
-    if (ideesAImporter.length > 0) {
-        html += `<button id="confirmVoyageImportButton" class="primaryButton" style="width:100%;margin-top:14px;">✅ Importer les idées sélectionnées</button>`;
+    if (reservationsAImporter.length > 0) {
+        html = `<div class="emptyState" style="text-align:left;margin-bottom:12px;">🛏️ ${reservationsAImporter.length} réservation${reservationsAImporter.length > 1 ? "s" : ""} ser${reservationsAImporter.length > 1 ? "ont" : "a"} aussi ajoutée${reservationsAImporter.length > 1 ? "s" : ""} : ${reservationsAImporter.map(r => (r.nom || r.type).replace(/[<>&"]/g, "")).join(", ")}.</div>` + html;
+    }
+
+    if (ideesAImporter.length > 0 || reservationsAImporter.length > 0) {
+        html += `<button id="confirmVoyageImportButton" class="primaryButton" style="width:100%;margin-top:14px;">✅ Importer${reservationsAImporter.length ? " (idées et réservations)" : " les idées sélectionnées"}</button>`;
     }
 
     reportEl.innerHTML = html;
@@ -655,7 +666,7 @@ async function confirmerImportVoyage() {
     const reportEl = document.getElementById("voyageImportReport");
     const selection = ideesAImporter.filter(i => i.selectionne);
 
-    if (selection.length === 0) {
+    if (selection.length === 0 && reservationsAImporter.length === 0) {
         showToast("Aucune idée sélectionnée");
         return;
     }
@@ -714,7 +725,9 @@ async function confirmerImportVoyage() {
             photos,
             urls: idee.urls || [],
             url: idee.url || "",
-            pdf: idee.pdf || ""
+            pdf: idee.pdf || "",
+            date: idee.jour ? { type: "single", start: idee.jour, end: null } : null,
+            moment: idee.moment || null
         });
 
 
@@ -724,7 +737,20 @@ async function confirmerImportVoyage() {
 
     }
 
-    showToast(`✓ ${selection.length} idée${selection.length > 1 ? "s" : ""} importée${selection.length > 1 ? "s" : ""}`);
+    /* Réservations : ajoutées au voyage, sans doublon (même type, même nom, même date). */
+    let nbReservations = 0;
+    if (reservationsAImporter.length) {
+        const actuels = getEnvies().find(e => e.id === voyageIdActuel)?.billets || [];
+        const nouveaux = construireBillets(reservationsAImporter, actuels);
+        nbReservations = nouveaux.length;
+        if (nbReservations) updateEnvieBillets(voyageIdActuel, [...actuels, ...nouveaux]);
+        reservationsAImporter = [];
+    }
+
+    showToast([
+        selection.length ? `✓ ${selection.length} idée${selection.length > 1 ? "s" : ""} importée${selection.length > 1 ? "s" : ""}` : "",
+        nbReservations ? `${nbReservations} réservation${nbReservations > 1 ? "s" : ""}` : ""
+    ].filter(Boolean).join(" · ") || "Rien de nouveau à importer");
 
     ideesAImporter = [];
 
