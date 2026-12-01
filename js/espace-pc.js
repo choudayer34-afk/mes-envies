@@ -142,6 +142,7 @@ export function openEspacePc(voyageDepart = null) {
                     <span class="niTag">Dépenses ${euros(depenses)}</span>
                     <span class="niTag">Listes ${faits} / ${checklist.length}</span>
                     <span class="niTag">Documents ${nbDocuments}</span>
+                    <button type="button" class="niBouton" id="niPcCalendrier" style="flex:none;min-height:32px;padding:0 12px;font-size:13px" title="Fichier .ics : Outlook, Google Agenda, Calendrier Apple">📅 Exporter vers Outlook</button>
                 </div>
 
                 ${jours.length > 1 ? `
@@ -249,6 +250,7 @@ export function openEspacePc(voyageDepart = null) {
         ecran.querySelector('[data-vue="souvenirs"]')?.addEventListener("click", () => openSouvenirs(v));
 
         ecran.querySelector("#niPcDepenses").addEventListener("click", () => ouvrirRubrique(v.id, "tricountSection"));
+        ecran.querySelector("#niPcCalendrier")?.addEventListener("click", async () => (await import("./calendrier-voyage.js")).exporterCalendrierVoyage(v.id));
         ecran.querySelector("#niPcBillet").addEventListener("click", () => openBilletForm(v.id, { apres: dessiner }));
 
         ecran.querySelector("#niPcForm").addEventListener("submit", e => {
