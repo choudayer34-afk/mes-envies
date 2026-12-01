@@ -4,7 +4,7 @@
 */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { construireCalendrier, plier, echapperIcs } from "../js/calendrier-voyage.js";
+import { construireCalendrier, plier, echapperIcs } from "../js/calendrier-ics.js";
 
 const voyage = { id: "v1", titre: "Voyage Exemple", date: { start: "2027-04-05", end: "2027-04-09" } };
 const billets = [
@@ -63,4 +63,33 @@ test("format : lignes de 75 octets au plus, fins de ligne CRLF", () => {
     assert.ok(!/[^\r]\n/.test(ics));
     assert.equal(plier("é".repeat(60)).split("\r\n ").join(""), "é".repeat(60));
     assert.equal(echapperIcs("a,b;c\nd"), "a\\,b\\;c\\nd");
+});
+
+/* ---------- Abonnement ---------- */
+
+import { readFileSync } from "node:fs";
+import { nouveauJeton, liensAbonnement } from "../js/calendrier-voyage.js";
+
+test("calendrier-ics : la copie du service est identique à celle de l'appli", () => {
+    const appli = readFileSync(new URL("../js/calendrier-ics.js", import.meta.url), "utf8");
+    const service = readFileSync(new URL("../worker/calendrier-ics.js", import.meta.url), "utf8");
+    assert.equal(service, appli);
+});
+
+test("calendrier-ics : chaque événement est privé", () => {
+    const { ics, nb } = construireCalendrier(
+        { id: "v1", titre: "Voyage test", date: { start: "2026-04-05", end: "2026-04-09" } },
+        { billets: [], etapes: [{ id: "e1", titre: "Visite", date: { start: "2026-04-06" } }], maintenant: 0, site: "https://exemple.test" }
+    );
+    assert.ok(nb >= 2);
+    assert.equal((ics.match(/^CLASS:PRIVATE\r?$/gm) || []).length, (ics.match(/^BEGIN:VEVENT\r?$/gm) || []).length);
+});
+
+test("abonnement : jeton base64url de 43 caractères, liens https et webcal", () => {
+    const j = nouveauJeton(n => new Uint8Array(n).fill(251));
+    assert.match(j, /^[A-Za-z0-9_-]{43}$/);
+    assert.notEqual(nouveauJeton(), nouveauJeton());
+    const l = liensAbonnement("https://serveur.test", "foyerDemo", "voyageDemo", j);
+    assert.equal(l.https, `https://serveur.test/calendrier/foyerDemo/voyageDemo/${j}.ics`);
+    assert.equal(l.webcal, `webcal://serveur.test/calendrier/foyerDemo/voyageDemo/${j}.ics`);
 });
