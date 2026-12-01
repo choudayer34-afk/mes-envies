@@ -1,249 +1,17 @@
 /*
 ==========================================================
  EnVie
- calendrier-voyage.js : tout le programme d'un voyage dans un fichier .ics
- (Outlook, Google Agenda, Calendrier Apple). Lecture seule.
-
- Pour retrouver et reconnaître les éléments d'un même voyage :
-   - titre préfixé par le nom du voyage entre crochets : « [PortAventura] Gérone… » ;
-   - catégorie « EnVie · PortAventura » (Outlook l'affiche et permet de filtrer) ;
-   - identifiant stable par élément : réimporter le fichier met à jour au lieu de dupliquer
-     (selon l'agenda) ;
-   - nom de calendrier « EnVie · PortAventura » si l'agenda l'importe comme calendrier à part.
- Contenu de chaque événement : adresse (LOCATION), heure si connue, description, notes,
- liens nommés et lien direct vers l'élément dans EnVie.
- Heures en heure de Paris (Europe/Paris), valable aussi pour l'Espagne, l'Italie, etc.
- Fonction pure : construireCalendrier(voyage, { billets, etapes, maintenant, site }).
+ calendrier-voyage.js : export du programme d'un voyage vers Outlook / l'agenda du téléphone
+   - fichier .ics (photo à un instant donné) ;
+   - abonnement : lien privé servi par le service de notifications, relu par Outlook
+     (mise à jour automatique), que l'on peut couper à tout moment.
+ Le calendrier lui-même est construit par js/calendrier-ics.js.
 ==========================================================
 */
 
-const SITE = "https://mes-envies.pages.dev";
-const TRAJETS = ["avion", "train", "busferry"];
-const EMOJI = { avion: "✈️", train: "🚆", busferry: "🚌", voiture: "🚗", parking: "🅿️", logement: "🛏️", restaurant: "🍽️", activite: "🎟️", assurance: "🛡️", autre: "🎫" };
-const MOT = { avion: "Vol", train: "Train", busferry: "Trajet", voiture: "Location de voiture", parking: "Parking", logement: "Logement", restaurant: "Restaurant", activite: "Activité", assurance: "Assurance", autre: "Réservation" };
-/* Créneaux des moments de la journée (Programme). */
-const CRENEAUX = { matin: ["09:00", "12:00"], midi: ["12:00", "14:00"], "apres-midi": ["14:00", "18:00"], soir: ["19:00", "22:00"] };
+import { construireCalendrier } from "./calendrier-ics.js";
 
-const VTIMEZONE_PARIS = [
-    "BEGIN:VTIMEZONE", "TZID:Europe/Paris",
-    "BEGIN:DAYLIGHT", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "TZNAME:CEST", "DTSTART:19700329T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "END:DAYLIGHT",
-    "BEGIN:STANDARD", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0100", "TZNAME:CET", "DTSTART:19701025T030000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "END:STANDARD",
-    "END:VTIMEZONE"
-];
-
-/* ---------- Outils ---------- */
-
-export function echapperIcs(t) {
-    return String(t ?? "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
-}
-
-/* Lignes de 75 octets au plus (norme iCalendar), sans couper un caractère. */
-export function plier(ligne) {
-    const octets = s => new TextEncoder().encode(s).length;
-    if (octets(ligne) <= 75) return ligne;
-    const morceaux = [];
-    let courant = "";
-    for (const c of ligne) {
-        const limite = morceaux.length ? 74 : 75;
-        if (octets(courant + c) > limite) { morceaux.push(courant); courant = c; }
-        else courant += c;
-    }
-    morceaux.push(courant);
-    return morceaux.join("\r\n ");
-}
-
-const brut = iso => iso.replace(/-/g, "");
-const heureBrute = h => h.replace(":", "") + "00";
-const dateValide = t => typeof t === "string" && /^\d{4}-\d{2}-\d{2}$/.test(t);
-const heureValide = t => typeof t === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
-
-function jourPlus(iso, n) {
-    const [a, m, j] = iso.split("-").map(Number);
-    return new Date(Date.UTC(a, m - 1, j + n)).toISOString().slice(0, 10);
-}
-
-function heurePlus(h, minutes) {
-    const [hh, mm] = h.split(":").map(Number);
-    const total = Math.min(hh * 60 + mm + minutes, 23 * 60 + 59);
-    return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
-}
-
-function nomLieu(lieu) {
-    if (!lieu) return "";
-    return typeof lieu === "string" ? lieu : (lieu.nom || "");
-}
-
-function adresse(lieu) {
-    if (!lieu) return "";
-    if (typeof lieu === "string") return lieu;
-    const nom = lieu.nom || "", adr = lieu.adresse || "";
-    if (nom && adr && !adr.includes(nom)) return `${nom}, ${adr}`;
-    return adr || nom;
-}
-
-function dateCourte(iso) {
-    return new Date(iso + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" });
-}
-
-/* Liens d'une étape : urls [{ nom, url }] ou chaînes. */
-function lignesLiens(urls) {
-    return (Array.isArray(urls) ? urls : [])
-        .map(u => typeof u === "string" ? { nom: "", url: u } : u)
-        .filter(u => u?.url)
-        .map(u => `${u.nom ? u.nom + " : " : ""}${u.url}`);
-}
-
-/* ---------- Événement ---------- */
-
-function evenement(e, contexte) {
-
-    const l = ["BEGIN:VEVENT", `UID:envie-${e.uid}@mes-envies.pages.dev`, `DTSTAMP:${contexte.horodatage}`, `SEQUENCE:${e.sequence || 0}`];
-
-    if (e.heure) {
-        const fin = e.heureFin && (e.jourFin || e.jour) + e.heureFin > e.jour + e.heure
-            ? { jour: e.jourFin || e.jour, heure: e.heureFin }
-            : { jour: e.jour, heure: heurePlus(e.heure, e.duree || 60) };
-        l.push(`DTSTART;TZID=Europe/Paris:${brut(e.jour)}T${heureBrute(e.heure)}`, `DTEND;TZID=Europe/Paris:${brut(fin.jour)}T${heureBrute(fin.heure)}`);
-    } else {
-        /* Journée entière : la fin est exclusive. */
-        const finExclusive = e.finExclusive || jourPlus(e.jourFin && e.jourFin > e.jour ? e.jourFin : e.jour, 1);
-        l.push(`DTSTART;VALUE=DATE:${brut(e.jour)}`, `DTEND;VALUE=DATE:${brut(finExclusive)}`, "TRANSP:TRANSPARENT");
-    }
-
-    l.push(`SUMMARY:${echapperIcs(`[${contexte.nomVoyage}] ${e.titre}`)}`);
-    if (e.lieu) l.push(`LOCATION:${echapperIcs(e.lieu)}`);
-
-    const description = [
-        e.description,
-        e.liens?.length ? "Liens :\n" + e.liens.join("\n") : "",
-        `Voyage : ${contexte.nomVoyage} (EnVie)`,
-        `Ouvrir dans EnVie : ${e.lienEnvie}`
-    ].filter(Boolean).join("\n\n");
-    l.push(`DESCRIPTION:${echapperIcs(description)}`);
-    l.push(`URL:${e.lienEnvie}`);
-    l.push(`CATEGORIES:${echapperIcs(contexte.categorie)}`);
-    l.push("END:VEVENT");
-
-    return l.map(plier).join("\r\n");
-}
-
-/* ---------- Calendrier d'un voyage ---------- */
-
-/*
- voyage  : l'envie voyage (titre, date, lieu, id)
- billets : voyage.billets (bruts : un logement avec date de fin = un seul billet)
- etapes  : envies rattachées au voyage
- Retourne { ics, nb, nomFichier }.
-*/
-export function construireCalendrier(voyage, { billets = [], etapes = [], maintenant = Date.now(), site = SITE } = {}) {
-
-    const nomVoyage = (voyage.titre || "Voyage").replace(/[\[\]]/g, "").trim() || "Voyage";
-    const contexte = {
-        nomVoyage,
-        categorie: `EnVie · ${nomVoyage}`,
-        horodatage: new Date(maintenant).toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z"
-    };
-    const lienVoyage = `${site}/index.html?ouvrir=${encodeURIComponent(voyage.id)}`;
-    const evts = [];
-
-    /* Le voyage entier, en journée entière, avec les étapes non encore datées. */
-    if (dateValide(voyage.date?.start)) {
-        const sansJour = etapes.filter(e => !e.supprime && !dateValide(e.date?.start)).map(e => `- ${e.titre || "Idée"}`);
-        evts.push({
-            uid: `voyage-${voyage.id}`,
-            titre: `🧳 Le voyage${dateValide(voyage.date.end) && voyage.date.end > voyage.date.start ? ` (${dateCourte(voyage.date.start)} → ${dateCourte(voyage.date.end)})` : ""}`,
-            jour: voyage.date.start, jourFin: dateValide(voyage.date.end) ? voyage.date.end : voyage.date.start,
-            lieu: adresse(voyage.lieu),
-            description: sansJour.length ? `Idées pas encore placées :\n${sansJour.join("\n")}` : "",
-            lienEnvie: lienVoyage
-        });
-    }
-
-    /* Réservations */
-    billets.filter(b => b && dateValide(b.dateDepart)).forEach(b => {
-
-        const emoji = EMOJI[b.type] || "🎫";
-        const nom = b.compagnie || MOT[b.type] || "Réservation";
-        const lienEnvie = `${lienVoyage}&billet=${encodeURIComponent(b.id)}`;
-        const notes = b.notes ? `Notes :\n${b.notes}` : "";
-        const ref = b.numeroVol ? `Référence : ${b.numeroVol}` : "";
-        const liens = b.lienApp ? [`Réservation : ${b.lienApp}`] : [];
-        const finSejour = dateValide(b.retour?.dateDepart) && b.retour.dateDepart > b.dateDepart ? b.retour.dateDepart : null;
-
-        if (TRAJETS.includes(b.type)) {
-            /* Trajet : aller, et retour s'il existe, à leurs heures. */
-            const trajet = (de, vers) => [nomLieu(de), nomLieu(vers)].filter(Boolean).join(" → ");
-            evts.push({
-                uid: `billet-${b.id}`, titre: `${emoji} ${nom}${trajet(b.lieuDepart, b.destination) ? " : " + trajet(b.lieuDepart, b.destination) : ""}`,
-                jour: b.dateDepart, heure: heureValide(b.heureDepart) ? b.heureDepart : null,
-                jourFin: b.dateArrivee || b.dateDepart, heureFin: heureValide(b.heureArrivee) ? b.heureArrivee : null,
-                lieu: adresse(b.lieuDepart), description: [ref, notes].filter(Boolean).join("\n\n"), liens, lienEnvie
-            });
-            if (dateValide(b.retour?.dateDepart)) {
-                evts.push({
-                    uid: `billet-${b.id}-retour`, titre: `${emoji} ${nom} retour${trajet(b.destination, b.lieuDepart) ? " : " + trajet(b.destination, b.lieuDepart) : ""}`,
-                    jour: b.retour.dateDepart, heure: heureValide(b.retour.heureDepart) ? b.retour.heureDepart : null,
-                    jourFin: b.retour.dateArrivee || b.retour.dateDepart, heureFin: heureValide(b.retour.heureArrivee) ? b.retour.heureArrivee : null,
-                    lieu: adresse(b.destination), description: [b.retour.numeroVol ? `Référence : ${b.retour.numeroVol}` : ref, notes].filter(Boolean).join("\n\n"), liens,
-                    lienEnvie: `${lienVoyage}&billet=${encodeURIComponent(b.id + "#retour")}`
-                });
-            }
-            return;
-        }
-
-        const lieu = adresse(b.destination) || adresse(b.lieuDepart);
-
-        if (finSejour) {
-            /* Séjour (logement, parking, location) : bande sur les nuits, et arrivée à l'heure prévue. */
-            evts.push({
-                uid: `billet-${b.id}`, titre: `${emoji} ${nom} (${dateCourte(b.dateDepart)} → ${dateCourte(finSejour)})`,
-                jour: b.dateDepart, finExclusive: finSejour, lieu,
-                description: [heureValide(b.heureDepart) ? `Arrivée prévue à ${b.heureDepart}` : "", `Départ le ${dateCourte(finSejour)}`, ref, notes].filter(Boolean).join("\n"),
-                liens, lienEnvie
-            });
-            if (heureValide(b.heureDepart)) {
-                evts.push({
-                    uid: `billet-${b.id}-arrivee`, titre: `${emoji} Arrivée : ${nom}`,
-                    jour: b.dateDepart, heure: b.heureDepart, duree: 30, lieu,
-                    description: [ref, notes].filter(Boolean).join("\n\n"), liens, lienEnvie
-                });
-            }
-            return;
-        }
-
-        evts.push({
-            uid: `billet-${b.id}`, titre: `${emoji} ${nom}`,
-            jour: b.dateDepart, heure: heureValide(b.heureDepart) ? b.heureDepart : null, duree: b.type === "restaurant" ? 90 : 60,
-            lieu, description: [ref, notes].filter(Boolean).join("\n\n"), liens, lienEnvie
-        });
-    });
-
-    /* Étapes datées : au créneau de leur moment, sinon en journée entière. */
-    etapes.filter(e => !e.supprime && dateValide(e.date?.start)).forEach(e => {
-        const creneau = CRENEAUX[e.moment];
-        const surPlusieursJours = dateValide(e.date.end) && e.date.end > e.date.start;
-        evts.push({
-            uid: `etape-${e.id}`, titre: `📍 ${e.titre || "Étape"}`,
-            jour: e.date.start, jourFin: surPlusieursJours ? e.date.end : null,
-            heure: creneau && !surPlusieursJours ? creneau[0] : null, heureFin: creneau && !surPlusieursJours ? creneau[1] : null,
-            lieu: adresse(e.lieu), description: e.description || "", liens: lignesLiens(e.urls),
-            lienEnvie: `${site}/index.html?ouvrir=${encodeURIComponent(e.id)}`
-        });
-    });
-
-    if (!evts.length) return { ics: "", nb: 0, nomFichier: "" };
-
-    const ics = [
-        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//EnVie//Calendrier du voyage//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-        plier(`X-WR-CALNAME:${echapperIcs(contexte.categorie)}`), "X-WR-TIMEZONE:Europe/Paris",
-        ...VTIMEZONE_PARIS,
-        ...evts.map(e => evenement(e, contexte)),
-        "END:VCALENDAR"
-    ].join("\r\n") + "\r\n";
-
-    const slug = nomVoyage.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "voyage";
-    return { ics, nb: evts.length, nomFichier: `envie-${slug}.ics` };
-}
+export { construireCalendrier };
 
 /* ---------- Téléchargement depuis l'appli ---------- */
 
@@ -275,4 +43,116 @@ export async function exporterCalendrierVoyage(voyageId) {
     lien.remove();
     setTimeout(() => URL.revokeObjectURL(lien.href), 4000);
     showToast(`📅 ${nb} élément${nb > 1 ? "s" : ""} exporté${nb > 1 ? "s" : ""} : ouvre le fichier pour l'ajouter à Outlook`);
+}
+
+/* ---------- Abonnement (mise à jour automatique) ---------- */
+
+/* Jeton aléatoire de 256 bits, en base64url (43 caractères). */
+export function nouveauJeton(aleatoire = n => crypto.getRandomValues(new Uint8Array(n))) {
+    const octets = aleatoire(32);
+    let binaire = "";
+    octets.forEach(o => { binaire += String.fromCharCode(o); });
+    return btoa(binaire).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+export function liensAbonnement(serveur, foyerId, voyageId, jeton) {
+    const https = `${serveur}/calendrier/${encodeURIComponent(foyerId)}/${encodeURIComponent(voyageId)}/${jeton}.ics`;
+    return { https, webcal: https.replace(/^https:\/\//, "webcal://") };
+}
+
+function echapperHtml(t) {
+    return String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+async function copier(texte, showToast) {
+    try { await navigator.clipboard.writeText(texte); showToast("🔗 Lien copié"); }
+    catch { window.prompt("Copie ce lien :", texte); }
+}
+
+/* Feuille « Exporter vers Outlook » : fichier ponctuel ou abonnement. */
+export async function ouvrirCalendrierVoyage(voyageId) {
+
+    const { getEnvies, updateEnvieCalendrier } = await import("./storage.js");
+    const { showToast } = await import("./toast.js");
+    const { getFoyerId } = await import("./auth.js");
+    const { auth } = await import("./firebase.js");
+    const { URL_SERVEUR } = await import("./notifications.js");
+
+    const voyage = getEnvies().find(e => e.id === voyageId);
+    if (!voyage) { showToast("Voyage introuvable"); return; }
+
+    /* État local : la base renvoie le changement un peu plus tard. */
+    let calendrier = voyage.calendrier?.jeton ? voyage.calendrier : null;
+
+    document.getElementById("niCalendrierFeuille")?.remove();
+    const fond = document.createElement("div");
+    fond.id = "niCalendrierFeuille";
+    fond.className = "niFeuilleFond";
+    document.body.appendChild(fond);
+
+    function dessiner() {
+
+        const liens = calendrier ? liensAbonnement(URL_SERVEUR, getFoyerId(), voyageId, calendrier.jeton) : null;
+
+        fond.innerHTML = `
+            <div class="niFeuille" role="dialog" aria-label="Exporter vers Outlook">
+                <div class="niPoignee"></div>
+                <h2 class="niTitreSection" style="font-size:22px">📅 Exporter vers Outlook</h2>
+                <p class="niCalSous">Tout le programme de « ${echapperHtml(voyage.titre || "ce voyage")} », en événements privés.</p>
+
+                <h3 class="niCalTitre">Une fois</h3>
+                <p class="niCalSous">Un fichier à ouvrir : les changements faits ensuite dans EnVie ne suivent pas.</p>
+                <button type="button" class="niBouton" data-cal="fichier">⬇️ Télécharger le fichier</button>
+
+                <h3 class="niCalTitre">S'abonner (mise à jour automatique)</h3>
+                ${liens ? `
+                    <p class="niCalSous">Outlook relit ce lien de lui-même, toutes les quelques heures. Lien personnel : ne le partage pas (il contient les adresses du voyage).</p>
+                    <input class="niRecherche niCalLien" type="text" readonly value="${echapperHtml(liens.https)}" aria-label="Lien d'abonnement">
+                    <div class="niBoutons" style="margin-top:8px;flex-wrap:wrap">
+                        <button type="button" class="niBouton niBoutonPrimaire" data-cal="copier">🔗 Copier le lien</button>
+                        <a class="niBouton" href="${echapperHtml(liens.webcal)}" data-cal="webcal">📲 Ouvrir dans le Calendrier</a>
+                    </div>
+                    <p class="niCalSous">Outlook : Calendrier › Ajouter un calendrier › S'abonner à partir du web › coller le lien.</p>
+                    <button type="button" class="niBouton niCalCouper" data-cal="couper">✂️ Couper le lien</button>
+                ` : `
+                    <p class="niCalSous">Crée un lien privé à coller dans Outlook : le calendrier suivra les changements du voyage.</p>
+                    <button type="button" class="niBouton niBoutonPrimaire" data-cal="creer">Créer le lien</button>
+                `}
+            </div>`;
+
+    }
+
+    dessiner();
+
+    fond.addEventListener("click", async e => {
+
+        if (e.target === fond) { fond.remove(); return; }
+
+        const action = e.target.closest("[data-cal]")?.dataset.cal;
+
+        if (action === "fichier") { await exporterCalendrierVoyage(voyageId); return; }
+
+        if (action === "creer") {
+            if (!getFoyerId()) { showToast("Connexion requise"); return; }
+            calendrier = { jeton: nouveauJeton(), creeLe: Date.now(), creePar: auth.currentUser?.uid || null };
+            updateEnvieCalendrier(voyageId, calendrier);
+            dessiner();
+            return;
+        }
+
+        if (action === "copier") {
+            await copier(liensAbonnement(URL_SERVEUR, getFoyerId(), voyageId, calendrier.jeton).https, showToast);
+            return;
+        }
+
+        if (action === "couper") {
+            if (!window.confirm("Couper le lien ? Outlook ne recevra plus les mises à jour (supprime aussi le calendrier dans Outlook).")) return;
+            calendrier = null;
+            updateEnvieCalendrier(voyageId, null);
+            showToast("✂️ Lien coupé");
+            dessiner();
+        }
+
+    });
+
 }

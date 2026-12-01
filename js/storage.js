@@ -68,6 +68,11 @@ export function updateEnvieNumeros(id, numerosUtiles) {
     patchEnvie(id, { numerosUtiles: Array.isArray(numerosUtiles) ? numerosUtiles : [] });
 }
 
+/* Abonnement au calendrier du voyage : { jeton, creeLe, creePar } ou null (lien coupé). */
+export function updateEnvieCalendrier(id, calendrier) {
+    patchEnvie(id, { calendrier: calendrier || null });
+}
+
 export function updateEnvieTricount(id, tricount) {
     patchEnvie(id, { tricount });
 }
