@@ -4,7 +4,7 @@ Mis à jour le 2026-10-15 (fiche projet Maison complète).
 
 ## Version
 
-- Version du cache du service worker : `envie-cache-v291` (à incrémenter à chaque livraison).
+- Version du cache du service worker : `envie-cache-v292` (à incrémenter à chaque livraison).
 
 ## Architecture
 
@@ -144,10 +144,20 @@ Fonctionnement :
 
 ## Export du voyage vers Outlook (2026-12-01)
 
-- `js/calendrier-voyage.js` : fichier .ics de tout le programme (Outlook, Google Agenda, Calendrier Apple). Boutons « 📅 Exporter vers Outlook » dans Préparer (en-tête) et dans le menu « … » de la fiche voyage. Sur iPhone : feuille de partage ; sur ordinateur : téléchargement.
+- `js/calendrier-ics.js` : construction du calendrier (fonctions pures). `worker/calendrier-ics.js` en est une copie exacte (test qui le vérifie) : toute modification se fait dans les deux.
+- `js/calendrier-voyage.js` : feuille « 📅 Exporter vers Outlook » (Préparer, en-tête ; menu « … » de la fiche voyage) : « Télécharger le fichier » (iPhone : feuille de partage ; ordinateur : téléchargement) ou « S'abonner » (lien privé).
+- Tous les événements sont privés (`CLASS:PRIVATE`), fichier comme abonnement.
 - Contenu : le voyage (journée entière), les séjours (journées entières sur les nuits + « Arrivée » à l'heure prévue), les trajets (aller et retour à leurs heures), restaurants et activités, les étapes datées (créneau du moment : matin 9-12 h, midi 12-14 h, après-midi 14-18 h, soir 19-22 h ; sinon journée entière). Les idées sans jour sont listées dans la description du voyage.
 - Repérage : titre « [Nom du voyage] … », catégorie « EnVie · Nom du voyage », nom de calendrier identique ; UID stable `envie-<sorte>-<id>@mes-envies.pages.dev`.
 - Chaque événement : adresse (LOCATION), description, notes, liens nommés, lien direct vers l'élément (`?ouvrir=<id>&billet=<id>`). Heures en Europe/Paris (VTIMEZONE fourni). Tests : `tests/calendrier-voyage.test.mjs`.
+
+## Abonnement Outlook au voyage (2026-12-01)
+
+- Lien : `https://mes-envies.choudayer34.workers.dev/calendrier/<foyer>/<voyage>/<jeton>.ics` (variante `webcal://` pour le Calendrier de l'iPhone). Outlook : Ajouter un calendrier › S'abonner à partir du web.
+- Le jeton (256 bits, base64url) est rangé dans le voyage : champ `calendrier: { jeton, creeLe, creePar }` (`updateEnvieCalendrier` dans storage.js). « Couper le lien » le remet à `null` : le service répond 404.
+- Service (`worker/abonnement.js`, route dans `worker/index.js`) : chemin vérifié strictement, jeton comparé en temps constant, 404 sans détail si jeton faux, lien coupé ou voyage supprimé. Seuls les éléments visibles par `creePar` sont servis (les éléments privés des autres membres restent dehors). `Cache-Control: private, max-age=900`.
+- Coût : 1 lecture du voyage + 1 par étape, à chaque rafraîchissement d'Outlook (toutes les quelques heures). Calcul ≈ 2 ms (repli des lignes linéaire, dates sans Intl).
+- Tests : `tests/calendrier-voyage.test.mjs`, `worker/tests/abonnement.test.mjs` (faux Firestore, clé jetable générée pendant le test).
 
 ## À faire (prochaine fois)
 
